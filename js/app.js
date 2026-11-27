@@ -638,12 +638,21 @@
     notify(ev.id + " SHA-256 verified.");
   }
 
+  function showModalWithData(eyebrow, title, html) {
+    const body = String(html || "").trim();
+    const plain = body.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+    if (!plain) return false; // Empty / missing records never trigger a popup.
+    document.getElementById("modal-eyebrow").textContent = eyebrow || "Details";
+    document.getElementById("modal-title").textContent = title || "Record details";
+    document.getElementById("modal-body").innerHTML = body;
+    document.getElementById("modal-backdrop").classList.remove("is-hidden");
+    return true;
+  }
+
   function showCustodyDialog(evId) {
     const ev = appState.evidence.find((e) => e.id === evId);
     if (!ev) return;
-    document.getElementById("modal-eyebrow").textContent = "CHAIN OF CUSTODY";
-    document.getElementById("modal-title").textContent = ev.id + " · " + ev.name;
-    document.getElementById("modal-body").innerHTML = `
+    const custodyHtml = `
       <div class="kv-box" style="margin-bottom:12px">
         <span>SHA-256 DIGEST</span>
         <strong class="hash-cell">${sanitize(ev.sha256)}</strong>
@@ -659,7 +668,7 @@
           </div>`).join("")}
       </div>
     `;
-    document.getElementById("modal-backdrop").classList.remove("is-hidden");
+    showModalWithData("CHAIN OF CUSTODY", ev.id + " · " + ev.name, custodyHtml);
   }
 
   function rollNextCaseId() {
@@ -1633,15 +1642,15 @@
       if (found) {
         latestPhishScan = found;
         renderPhishingDetector();
-        document.getElementById("modal-eyebrow").textContent = "Phishing inspection · " + found.verdict;
-        document.getElementById("modal-title").textContent = "Why this result was classified this way";
         const explanation = found.verdict === "SAFE"
-          ? "The scanner did not detect the risk indicators covered by its local checks. This is not a guarantee that the destination or file is harmless."
+          ? "No covered risk indicators were found by the local checks. This is not a guarantee that the destination or file is harmless."
           : found.verdict === "DANGEROUS"
-            ? "Multiple high-risk indicators were detected. Avoid opening the link or file, and preserve it as evidence for further analysis."
-            : "One or more suspicious indicators were detected. Treat the item cautiously and verify it through a trusted channel.";
-        document.getElementById("modal-body").innerHTML = `<p>${sanitize(explanation)}</p><h3>How the scanner reached this result</h3><ul class="verdict-reasons">${(found.reasons || []).map(r => `<li>${sanitize(r)}</li>`).join("")}</ul><p><strong>Risk score:</strong> ${sanitize(found.score)}/100 · <strong>Type:</strong> ${sanitize(found.kind)}</p><p class="form-hint">This is a local heuristic inspection, not a live reputation lookup or a guarantee of safety.</p>`;
-        document.getElementById("modal-backdrop").classList.remove("is-hidden");
+            ? "Multiple high-risk indicators were detected. Do not open the item. Preserve it as evidence and investigate its origin."
+            : "Potentially suspicious indicators were detected. Do not enter credentials or open attachments until independently verified.";
+        const details = found.meta || {};
+        const findings = Array.isArray(found.reasons) ? found.reasons.filter(Boolean) : [];
+        const reportHtml = `<div class="phish-report-head"><span class="pill ${badgeClass(found.verdict)}">${sanitize(found.verdict)} · ${sanitize(found.score)}/100</span><p>${sanitize(explanation)}</p></div><h3>Inspection report</h3><div class="kv-box"><span>INSPECTED ITEM</span><strong style="word-break:break-all">${sanitize(found.target || "Unknown item")}</strong></div><div class="kv-box"><span>TYPE / SCAN ID</span><strong>${sanitize(found.kind || "Unknown")} · ${sanitize(found.id || "N/A")}</strong></div><div class="kv-box"><span>SCANNED</span><strong>${sanitize(found.scannedAt ? formatTime(found.scannedAt) : "Time not recorded")}</strong></div><h3>Why this risk level?</h3>${findings.length ? `<ul class="verdict-reasons">${findings.map(r => `<li>${sanitize(r)}</li>`).join("")}</ul>` : "<p>No detailed indicators were stored for this scan.</p>"}<h3>Technical details</h3><div class="kv-box"><span>HOST / FILE SIZE</span><strong>${sanitize(details.host || details.size || "Not available")}</strong></div><div class="kv-box"><span>PROTOCOL / SIGNATURE</span><strong>${sanitize(details.protocol || details.magic || "Not available")}</strong></div><h3>Recommended action</h3><p>${found.verdict === "SAFE" ? "Continue with normal caution. Verify the sender and context before trusting links or files." : found.verdict === "DANGEROUS" ? "Do not open or execute. Isolate the file or block the URL, preserve a copy for evidence, and escalate for review." : "Avoid interacting with it. Verify through the official website or a known contact, then rescan if new evidence becomes available."}</p><p class="form-hint">Local heuristic report only; it does not query live threat-intelligence or reputation services.</p>`;
+        showModalWithData("PHISHING INSPECTION · " + found.verdict, "Scan report · " + (found.id || "Record"), reportHtml);
       }
     });
 
@@ -1694,9 +1703,26 @@
       const next = typeof open === "boolean" ? open : robotPanel.classList.contains("is-hidden");
       robotPanel.classList.toggle("is-hidden", !next);
       robotToggle.setAttribute("aria-expanded", String(next));
-      if (next) renderAiFeed();
+      if (next) { renderAiFeed(); setAssistantTab("notes"); }
     };
-    robotToggle.addEventListener("click", () => toggleRobotChat());
+    const setAssistantTab = (tab) => {
+      const notesOn = tab === "notes";
+      document.getElementById("assistant-notes-view").classList.toggle("is-hidden", !notesOn);
+      document.getElementById("assistant-chat-view").classList.toggle("is-hidden", notesOn);
+      document.getElementById("assistant-notes-tab").classList.toggle("active", notesOn);
+      document.getElementById("assistant-chat-tab").classList.toggle("active", !notesOn);
+      document.getElementById("assistant-notes-tab").setAttribute("aria-selected", String(notesOn));
+      document.getElementById("assistant-chat-tab").setAttribute("aria-selected", String(!notesOn));
+    };
+    document.getElementById("assistant-notes-tab").addEventListener("click", () => setAssistantTab("notes"));
+    document.getElementById("assistant-chat-tab").addEventListener("click", () => { setAssistantTab("chat"); renderAiFeed(); });
+    robotToggle.addEventListener("click", () => {
+      robotToggle.classList.remove("reactor-fire");
+      void robotToggle.offsetWidth;
+      robotToggle.classList.add("reactor-fire");
+      toggleRobotChat();
+      window.setTimeout(() => robotToggle.classList.remove("reactor-fire"), 700);
+    });
     document.getElementById("ai-robot-close").addEventListener("click", () => toggleRobotChat(false));
     document.getElementById("ai-clear-chat").addEventListener("click", () => {
       chatLog = [];
@@ -1704,10 +1730,49 @@
     });
     document.querySelectorAll(".prompt-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        if (chip.dataset.jump) { navigateTo(chip.dataset.jump); return; }
+        if (chip.dataset.jump) { if (chip.dataset.jump === "notes") { toggleRobotChat(true); setAssistantTab("notes"); } else navigateTo(chip.dataset.jump); return; }
         sendAiMessage(chip.dataset.prompt);
       });
     });
+    const assistantNotes = document.getElementById("assistant-notes-editor");
+    const photoStoreKey = "detect2night-note-photos";
+    const notePhotos = (() => { try { return JSON.parse(localStorage.getItem(photoStoreKey) || "[]"); } catch (_) { return []; } })();
+    if (assistantNotes) {
+      assistantNotes.value = localStorage.getItem("detect2night-notes") || "";
+      assistantNotes.addEventListener("input", () => {
+        localStorage.setItem("detect2night-notes", assistantNotes.value);
+        const status = document.getElementById("assistant-note-save-state");
+        if (status) status.textContent = "Saved just now";
+        const legacy = document.getElementById("notes-editor"); if (legacy) legacy.value = assistantNotes.value;
+      });
+      const photoBox = document.getElementById("assistant-note-photos");
+      const drawPhotos = () => {
+        photoBox.innerHTML = notePhotos.map((src, i) => `<figure class="assistant-note-photo"><img src="${src}" alt="Investigation note attachment ${i + 1}"><button type="button" data-remove-note-photo="${i}" aria-label="Remove photo">×</button></figure>`).join("");
+      };
+      drawPhotos();
+      document.getElementById("assistant-note-photo").addEventListener("change", async (event) => {
+        const files = Array.from(event.target.files || []).filter(f => f.type.startsWith("image/"));
+        for (const file of files) {
+          const dataUrl = await new Promise(resolve => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); });
+          const img = new Image(); img.src = dataUrl;
+          await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
+          if (!img.naturalWidth) continue;
+          const scale = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement("canvas"); canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          notePhotos.push(canvas.toDataURL("image/jpeg", 0.72));
+        }
+        try { localStorage.setItem(photoStoreKey, JSON.stringify(notePhotos)); drawPhotos(); document.getElementById("assistant-note-save-state").textContent = "Notes & photos saved"; }
+        catch (_) { notify("Photo storage is full. Remove an older photo and try again."); }
+        event.target.value = "";
+      });
+      photoBox.addEventListener("click", (event) => {
+        const remove = event.target.closest("[data-remove-note-photo]"); if (!remove) return;
+        notePhotos.splice(Number(remove.dataset.removeNotePhoto), 1); localStorage.setItem(photoStoreKey, JSON.stringify(notePhotos)); drawPhotos();
+      });
+      document.getElementById("assistant-note-download").addEventListener("click", () => downloadFile("detect2night-investigation-notes.txt", assistantNotes.value, "text/plain"));
+    }
+
     const notesEditor = document.getElementById("notes-editor");
     if (notesEditor) notesEditor.addEventListener("input", () => {
       localStorage.setItem("detect2night-notes", notesEditor.value);

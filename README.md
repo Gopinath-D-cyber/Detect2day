@@ -1,19 +1,24 @@
 # Detect2night
 
-Detect2night is a browser-based digital forensics workspace with case management, evidence handling, phishing URL/file inspection, timelines, reports, an always-available AI assistant panel, and browser-local investigation notes.
+A client-side digital forensics workspace for case records, evidence, phishing inspection, incident timelines and reports.
 
 ## Run locally
-Open `index.html` in a modern browser. The project uses local JavaScript and CSS files; no build step is required.
 
-## Folder structure
-- `index.html` — application shell and views
-- `styles.css` — responsive styling and motion effects
-- `js/app.js` — application behavior
-- `js/default-seed.js` — demo seed data
-- `js/json-storage.js` — JSON persistence helpers
-- `data/store.json` — sample datastore
-- `vercel.json` — deployment configuration
+1. Extract the project folder.
+2. Open `index.html` in a modern browser, or deploy the folder to Vercel.
 
-Notes are auto-saved in the current browser using local storage. They remain on that device/browser and are not synced to other devices.
+## Assistant and quick notes
 
-Phishing explanations describe the local heuristic checks; a SAFE result is not a guarantee of safety.
+- The floating arc-reactor-style copilot is available on workspace pages.
+- Clicking the floating reactor opens Quick Notes; use the Chat assistant tab for the copilot chat.
+- Notes and compressed photo attachments are stored in this browser's local storage on this device.
+- Use **Add / take photo** on a phone to select the camera when supported by the browser.
+- Use Download to export the text notes.
+
+## Phishing inspection
+
+Use Inspect on a saved scan to open its report, including verdict, risk score, reasons, technical details and recommended action. Results are local heuristic checks, not live threat-intelligence lookups or a guarantee of safety.
+
+## Data and privacy
+
+Case data uses the included JSON storage module. Quick notes and photo attachments are stored locally in the browser and are not synchronized across devices.

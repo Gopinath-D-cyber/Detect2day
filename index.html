@@ -183,10 +183,6 @@
           <span class="nav-icon" aria-hidden="true">⎙</span>
           <span>Reports</span>
         </button>
-        <button class="nav-item" data-view="notes" type="button">
-          <span class="nav-icon" aria-hidden="true">✎</span>
-          <span>Notes</span>
-        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -688,12 +684,16 @@
         </div>
       </div>
 
-      <div class="ai-robot-scope">
-        <label for="ai-evidence-select" class="sr-only">AI Analysis Context</label>
-        <select id="ai-evidence-select"></select>
+      <div class="ai-assistant-tabs" role="tablist" aria-label="Assistant tools">
+        <button class="assistant-tab" id="assistant-chat-tab" type="button" role="tab" aria-selected="false">Chat assistant</button>
+        <button class="assistant-tab active" id="assistant-notes-tab" type="button" role="tab" aria-selected="true">Quick notes</button>
       </div>
-
-      <div class="ai-robot-chips">
+      <section id="assistant-chat-view" class="assistant-view is-hidden">
+        <div class="ai-robot-scope">
+          <label for="ai-evidence-select" class="sr-only">AI Analysis Context</label>
+          <select id="ai-evidence-select"></select>
+        </div>
+        <div class="ai-robot-chips">
         <button class="prompt-chip" data-prompt="Summarize active risks." type="button">Summarize risks</button>
         <button class="prompt-chip" data-prompt="Explain suspicious files." type="button">Suspicious files</button>
         <button class="prompt-chip" data-prompt="Recommend next forensic steps." type="button">Next steps</button>
@@ -707,19 +707,22 @@
         <input id="ai-input" type="text" placeholder="Ask AI robot about cases or evidence…" autocomplete="off" />
         <button class="btn btn-primary btn-sm" type="submit">Send</button>
       </form>
+      </section>
+      <section id="assistant-notes-view" class="assistant-view" aria-label="Quick investigation notes">
+        <label for="assistant-notes-editor">Investigation notes</label>
+        <textarea id="assistant-notes-editor" rows="7" placeholder="Capture observations, evidence references, questions, and next steps..."></textarea>
+        <div class="assistant-note-tools">
+          <label class="btn btn-ghost btn-sm" for="assistant-note-photo">＋ Add / take photo</label>
+          <input id="assistant-note-photo" class="sr-only" type="file" accept="image/*" capture="environment" multiple />
+          <button id="assistant-note-download" class="btn btn-ghost btn-sm" type="button">Download</button>
+          <span id="assistant-note-save-state" class="panel-sub">Saved on this device</span>
+        </div>
+        <div id="assistant-note-photos" class="assistant-note-photos" aria-live="polite"></div>
+      </section>
     </div>
 
     <button id="ai-robot-toggle" class="ai-robot-fab" type="button" aria-expanded="false" aria-controls="ai-robot-panel" title="Open AI Forensics Robot">
-      <span class="robot-svg-wrap" aria-hidden="true">
-        <svg viewBox="0 0 36 36" width="26" height="26" fill="none">
-          <line x1="18" y1="3" x2="18" y2="8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="18" cy="3" r="2" fill="#000000"/>
-          <rect x="6" y="8" width="24" height="19" rx="7" fill="#000000"/>
-          <circle cx="13.5" cy="16.5" r="2.2" fill="#ffffff"/>
-          <circle cx="22.5" cy="16.5" r="2.2" fill="#ffffff"/>
-          <rect x="13" y="21.5" width="10" height="2" rx="1" fill="#ffffff"/>
-        </svg>
-      </span>
+      <span class="reactor-core" aria-hidden="true"><span class="reactor-ring"></span><span class="reactor-center"></span></span>
       <span class="robot-fab-text">AI Robot</span>
     </button>
   </div>
