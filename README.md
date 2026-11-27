@@ -1,38 +1,19 @@
-# Detect2day
+# Detect2night
 
-Static digital-forensics dashboard with case management, evidence tracking, phishing checks, timeline, and case reports.
-
-## Folder structure
-
-```text
-Detect2day/
-├── data/
-│   └── store.json
-├── js/
-│   ├── app.js
-│   ├── default-seed.js
-│   └── json-storage.js
-├── index.html
-├── README.md
-├── styles.css
-└── vercel.json
-```
+Detect2night is a browser-based digital forensics workspace with case management, evidence handling, phishing URL/file inspection, timelines, reports, an always-available AI assistant panel, and browser-local investigation notes.
 
 ## Run locally
+Open `index.html` in a modern browser. The project uses local JavaScript and CSS files; no build step is required.
 
-Open `index.html` in a modern browser, or serve this folder with any static web server. The app uses browser local storage as its local persistence fallback.
+## Folder structure
+- `index.html` — application shell and views
+- `styles.css` — responsive styling and motion effects
+- `js/app.js` — application behavior
+- `js/default-seed.js` — demo seed data
+- `js/json-storage.js` — JSON persistence helpers
+- `data/store.json` — sample datastore
+- `vercel.json` — deployment configuration
 
-## Deploy
+Notes are auto-saved in the current browser using local storage. They remain on that device/browser and are not synced to other devices.
 
-Upload the CONTENTS of this folder to the repository root so `index.html` and `vercel.json` are at the top level. Configure the hosting project root to this folder if needed.
-
-## Case details and reports
-
-Open **Case Management**, then click any case card to open its full details popup. The popup includes the case overview, evidence register, threat findings, and investigation timeline. Use **Print / Save Report** to print or save the report as PDF from the browser.
-
-## Notes
-
-This is a static demo. Browser-local records are not shared between devices or users. Phishing checks are heuristic and are not a replacement for antivirus or a dedicated security review.
-
-## Background and mobile layout
-The workspace uses a subtle animated network-grid background. Motion is disabled when the device requests reduced motion. Case detail dialogs open only for an existing case record; clicking empty space or an unavailable record does not open a blank popup. Dialogs and report tables adapt to narrow mobile screens, with horizontal scrolling for wide evidence tables.
+Phishing explanations describe the local heuristic checks; a SAFE result is not a guarantee of safety.

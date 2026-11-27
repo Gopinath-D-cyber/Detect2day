@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brainstormdf — Digital Forensics</title>
-  <meta name="description" content="Brainstormdf digital forensics workspace with Dashboard, Case Record Management, Linear Evidence Lab, Phishing File & Link Detector, Timeline, and Short Reports." />
+  <title>Detect2night — Digital Forensics</title>
+  <meta name="description" content="Detect2night digital forensics workspace with Dashboard, Case Record Management, Linear Evidence Lab, Phishing File & Link Detector, Timeline, and Short Reports." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- LANDING PORTAL -->
-  <section id="landing-view" class="landing" aria-label="Brainstormdf Welcome Portal">
+  <section id="landing-view" class="landing" aria-label="Detect2night Welcome Portal">
     <div class="landing-bg" aria-hidden="true">
       <svg class="landing-grid-svg" viewBox="0 0 1200 740" preserveAspectRatio="xMidYMid slice">
         <defs>
@@ -56,8 +56,7 @@
             </svg>
           </div>
           <div>
-            <span class="brand-name">Brainstormdf</span>
-            <span class="brand-tag">DIGITAL FORENSICS</span>
+            <span class="brand-name">Detect2night</span>
           </div>
         </div>
         <div class="landing-badge">
@@ -71,7 +70,7 @@
           <div class="eyebrow">Digital Forensics Intelligence</div>
           <h1>Digital Forensics Intelligence Platform</h1>
           <p class="landing-desc">
-            <strong>Brainstormdf</strong> is a clean, organized workspace for case record management, linear evidence storage, phishing link and file detection, incident timelines, and concise reporting.
+            <strong>Detect2night</strong> is a clean, organized workspace for case record management, linear evidence storage, phishing link and file detection, incident timelines, and concise reporting.
           </p>
 
           <div class="landing-actions">
@@ -153,7 +152,7 @@
             </svg>
           </div>
           <div class="brand-copy">
-            <span class="brand-name">Brainstormdf</span>
+            <span class="brand-name">Detect2night</span>
             <span class="brand-tag">SUB-SITES MENU</span>
           </div>
         </div>
@@ -183,6 +182,10 @@
         <button class="nav-item" data-view="reports" type="button">
           <span class="nav-icon" aria-hidden="true">⎙</span>
           <span>Reports</span>
+        </button>
+        <button class="nav-item" data-view="notes" type="button">
+          <span class="nav-icon" aria-hidden="true">✎</span>
+          <span>Notes</span>
         </button>
       </nav>
 
@@ -216,14 +219,14 @@
             <span>Menu</span>
           </button>
           <div class="topbar-title-group">
-            <div class="eyebrow" id="topbar-eyebrow">Brainstormdf · Operations</div>
+            <div class="eyebrow" id="topbar-eyebrow">Detect2night · Operations</div>
             <h1 id="topbar-title">Investigation Dashboard</h1>
           </div>
         </div>
 
         <div class="topbar-controls">
           <div class="search-shortcut-wrap">
-            <label for="global-search" class="sr-only">Search Brainstormdf</label>
+            <label for="global-search" class="sr-only">Search Detect2night</label>
             <input id="global-search" type="search" placeholder="Search cases, evidence, events… ( / )" autocomplete="off" />
           </div>
 
@@ -642,15 +645,24 @@
           </div>
         </section>
 
+        <section id="view-notes" class="view" aria-label="Investigation Notes">
+          <article class="panel notes-panel">
+            <div class="panel-header wrap-header"><div><h2>Investigation Notes</h2><p class="panel-sub">Private notes saved in this browser on this device.</p></div><span class="pill pill-cyan" id="notes-save-state">Auto-save ready</span></div>
+            <label for="notes-editor">Your notes</label>
+            <textarea id="notes-editor" rows="18" placeholder="Write observations, questions, evidence references, or next steps..."></textarea>
+            <div class="toolbar notes-tools"><button id="notes-download-btn" class="btn btn-sm btn-ghost" type="button">Download notes</button><button id="notes-clear-btn" class="btn btn-sm btn-ghost" type="button">Clear notes</button></div>
+          </article>
+        </section>
+
       </main>
 
       <footer class="app-footer no-print">
-        Brainstormdf · Digital Forensics Workspace · JSON Module Storage
+        Detect2night · Digital Forensics Workspace · JSON Module Storage
       </footer>
     </div>
   </div>
 
-  <!-- FLOATING AI ROBOT (DASHBOARD ONLY) -->
+  <!-- FLOATING AI ROBOT (AVAILABLE ON EVERY WORKSPACE PAGE) -->
   <div id="ai-robot-widget" class="ai-robot-widget no-print" aria-label="Floating AI Forensics Robot">
     <div id="ai-robot-panel" class="ai-robot-panel glass-panel is-hidden" role="dialog" aria-label="AI Forensics Robot Chat">
       <div class="ai-robot-head">
@@ -667,7 +679,7 @@
           </span>
           <div>
             <strong>AI Forensics Robot</strong>
-            <span class="panel-sub">Dashboard Copilot</span>
+            <span class="panel-sub">Detect2night Copilot · Available everywhere</span>
           </div>
         </div>
         <div class="toolbar">
@@ -685,6 +697,7 @@
         <button class="prompt-chip" data-prompt="Summarize active risks." type="button">Summarize risks</button>
         <button class="prompt-chip" data-prompt="Explain suspicious files." type="button">Suspicious files</button>
         <button class="prompt-chip" data-prompt="Recommend next forensic steps." type="button">Next steps</button>
+        <button class="prompt-chip" data-jump="notes" type="button">Open Notes</button>
       </div>
 
       <div id="ai-messages" class="ai-messages" aria-live="polite"></div>

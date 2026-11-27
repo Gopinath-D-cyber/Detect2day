@@ -1,5 +1,5 @@
 /**
- * JSON Storage Module for Brainstormdf.
+ * JSON Storage Module for Detect2night.
  * Syncs with data/store.json via /api/store when served by server.js,
  * and falls back cleanly to static data/store.json + browser JSON localStorage.
  */
@@ -127,7 +127,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename || "brainstormdf-store.json";
+    a.download = filename || "detect2night-store.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -138,7 +138,7 @@
     const text = await file.text();
     const parsed = JSON.parse(text);
     if (!isValidStore(parsed)) {
-      throw new Error("Invalid Brainstormdf JSON store format.");
+      throw new Error("Invalid Detect2night JSON store format.");
     }
     await save(parsed);
     return parsed;

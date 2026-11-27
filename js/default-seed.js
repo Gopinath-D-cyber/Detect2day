@@ -65,7 +65,7 @@
         lastChecked: "2026-11-27T11:33:10Z",
         custodyLog: [
           { ts: "2026-11-27T11:32:08Z", actor: "Elena Vance", action: "Hardware write-blocker image acquired and SHA-256 registered." },
-          { ts: "2026-11-27T11:33:10Z", actor: "Brainstormdf Verifier", action: "Post-intake digest matched intake record." }
+          { ts: "2026-11-27T11:33:10Z", actor: "Detect2night Verifier", action: "Post-intake digest matched intake record." }
         ]
       },
       {
@@ -83,7 +83,7 @@
         lastChecked: "2026-11-27T10:15:00Z",
         custodyLog: [
           { ts: "2026-11-27T09:52:14Z", actor: "Elena Vance", action: "Logical mobile backup sealed in tamper-evident container." },
-          { ts: "2026-11-27T10:15:00Z", actor: "Brainstormdf Verifier", action: "Digest verified against acquisition manifest." }
+          { ts: "2026-11-27T10:15:00Z", actor: "Detect2night Verifier", action: "Digest verified against acquisition manifest." }
         ]
       },
       {
@@ -101,7 +101,7 @@
         lastChecked: "2026-11-27T10:50:19Z",
         custodyLog: [
           { ts: "2026-11-27T10:48:21Z", actor: "Marcus Chen", action: "Extracted Chromium History & Downloads tables." },
-          { ts: "2026-11-27T10:50:19Z", actor: "Brainstormdf Verifier", action: "Working copy hash matches master." }
+          { ts: "2026-11-27T10:50:19Z", actor: "Detect2night Verifier", action: "Working copy hash matches master." }
         ]
       },
       {
@@ -119,7 +119,7 @@
         lastChecked: "2026-11-27T09:18:02Z",
         custodyLog: [
           { ts: "2026-11-27T09:15:44Z", actor: "Elena Vance", action: "Discovered in user Downloads staging directory." },
-          { ts: "2026-11-27T09:18:02Z", actor: "Brainstormdf Triage", action: "Flagged REVIEW: AE-2 encryption and 7.98 entropy." }
+          { ts: "2026-11-27T09:18:02Z", actor: "Detect2night Triage", action: "Flagged REVIEW: AE-2 encryption and 7.98 entropy." }
         ]
       },
       {
@@ -137,7 +137,7 @@
         lastChecked: "2026-11-27T08:05:10Z",
         custodyLog: [
           { ts: "2026-11-26T16:10:11Z", actor: "Marcus Chen", action: "Exported IdP authentication telemetry for user j.miller." },
-          { ts: "2026-11-27T08:05:10Z", actor: "Brainstormdf Verifier", action: "ALERT: Trailing block signature discrepancy on line 4,812." }
+          { ts: "2026-11-27T08:05:10Z", actor: "Detect2night Verifier", action: "ALERT: Trailing block signature discrepancy on line 4,812." }
         ]
       },
       {
@@ -368,21 +368,21 @@
         sizeBytes: 268435456,
         type: "Memory Raw Snapshot",
         lastModified: 1795774440000,
-        demoText: "BRAINSTORMDF-SYNTHETIC-MEMDUMP-SAMPLE-09-CASE-BDF-2026-041"
+        demoText: "DETECT2NIGHT-SYNTHETIC-MEMDUMP-SAMPLE-09-CASE-BDF-2026-041"
       },
       archive: {
         name: "exfil_staging.zip",
         sizeBytes: 94371840,
         type: "Compressed Archive (ZIP)",
         lastModified: 1795770729000,
-        demoText: "BRAINSTORMDF-SYNTHETIC-ZIP-SAMPLE-EXFIL-STAGING-BDF-2026-041"
+        demoText: "DETECT2NIGHT-SYNTHETIC-ZIP-SAMPLE-EXFIL-STAGING-BDF-2026-041"
       },
       browser: {
         name: "places_history.sqlite",
         sizeBytes: 18874368,
         type: "SQLite Database",
         lastModified: 1795776501000,
-        demoText: "BRAINSTORMDF-SYNTHETIC-SQLITE-BROWSER-HISTORY-BDF-2026-041"
+        demoText: "DETECT2NIGHT-SYNTHETIC-SQLITE-BROWSER-HISTORY-BDF-2026-041"
       }
     }
   };
