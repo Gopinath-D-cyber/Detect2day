@@ -2214,3 +2214,57 @@ body { isolation:isolate; background:radial-gradient(ellipse at 50% -15%,rgba(18
 @keyframes spotlightImpact { 0%,100% { transform:translate3d(0,0,0); } 18% { transform:translate3d(-5px,2px,0) rotate(-.18deg); } 38% { transform:translate3d(5px,-2px,0) rotate(.18deg); } 58% { transform:translate3d(-3px,1px,0); } 78% { transform:translate3d(2px,-1px,0); } }
 @media(max-width:650px) { .moving-spotlight { width:100vw; opacity:.82; } .spotlight-source { width:66px; height:19px; } .spotlight-beam { filter:blur(19px); } .panel,.landing-panel,.case-card,.evidence-card,.kpi-card,.dash-panel,.report-sheet,.ev-detail-card { box-shadow:0 10px 20px rgba(0,0,0,.65) !important; } }
 @media(prefers-reduced-motion:reduce) { .starfield,.starfield::before,.glass-shard,.spotlight-hit { animation:none !important; } }
+
+
+/* REAL-WORLD CINEMATIC HANGING LAMP: a pendulum, not a static spotlight */
+:root { --lamp-angle: 0deg; --lamp-glow: .9; --lamp-x: 0px; }
+body { background:#020205 !important; color:#e9e5dc; }
+.starfield { z-index:0; opacity:.62; }
+.moving-spotlight { position:fixed; z-index:4; inset:0 auto auto 50%; width:min(720px,90vw); height:100vh; transform:translateX(-50%); pointer-events:none; overflow:visible; filter:none; }
+.lamp-pendulum { position:absolute; top:0; left:50%; width:100%; height:100vh; transform-origin:50% 0; transform:translateX(-50%) rotate(var(--lamp-angle)); will-change:transform; }
+.lamp-cord { position:absolute; left:50%; top:0; width:2px; height:64px; transform:translateX(-50%); background:linear-gradient(90deg,#252321,#b9b1a3 48%,#39342c); box-shadow:0 0 3px #000; }
+.lamp-cap { position:absolute; left:50%; top:59px; width:52px; height:15px; transform:translateX(-50%); border-radius:7px 7px 3px 3px; background:linear-gradient(90deg,#211e1b,#8b8171 24%,#28231d 55%,#b9ad9a 78%,#24201c); box-shadow:0 3px 7px #000; }
+.spotlight-source { position:absolute; left:50%; top:69px; width:106px; height:34px; transform:translateX(-50%) perspective(150px) rotateX(-16deg); border-radius:50%; background:radial-gradient(ellipse at 50% 45%,#fff 0 35%,#fff9ec 53%,#e5cda9 70%,rgba(255,218,166,.12) 88%,transparent 100%); box-shadow:0 0 10px 5px rgba(255,246,224,.82),0 0 35px 18px rgba(255,228,183,.36),0 0 90px 35px rgba(255,222,170,.12); }
+.bulb-glass { position:absolute; inset:2px 8px 8px; display:block; border-radius:50%; background:radial-gradient(ellipse at 50% 15%,#fff 0 30%,#fff8e9 55%,rgba(255,228,184,.65) 78%,transparent); filter:blur(.4px); }
+.bulb-rim { position:absolute; left:13px; right:13px; bottom:1px; height:5px; border-radius:50%; background:linear-gradient(90deg,#645847,#fff4dc,#776953); box-shadow:0 1px 4px rgba(255,240,210,.8); }
+.spotlight-beam { position:absolute; top:96px; left:50%; width:min(690px,92vw); height:calc(100vh - 96px); transform:translateX(-50%); clip-path:polygon(46% 0,54% 0,100% 100%,0 100%); background:linear-gradient(180deg,rgba(255,249,235,.23),rgba(255,241,215,.13) 34%,rgba(255,237,207,.065) 72%,rgba(255,235,204,.018)); filter:blur(18px); opacity:var(--lamp-glow); mix-blend-mode:screen; }
+.spotlight-floor { position:absolute; top:calc(100vh - 36px); left:50%; width:min(620px,85vw); height:34px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse,rgba(255,248,232,.42),rgba(255,231,196,.12) 40%,transparent 75%); filter:blur(8px); }
+.light-spill { position:fixed; z-index:4; inset:0; pointer-events:none; background:radial-gradient(ellipse 340px 76vh at calc(50% + var(--lamp-x)) 43%,rgba(255,239,211,.095),rgba(255,228,190,.035) 52%,transparent 100%); mix-blend-mode:screen; transition:background-position .2s; }
+/* App surfaces sit above the light beam; the beam and spill illuminate them subtly. */
+#landing-view, #app-shell, .modal-backdrop, .ai-robot-widget, #toast-container { position:relative; z-index:3; }
+/* Pinned case-file paper: warm paper grain, lifted edges and a believable angled tack */
+.panel, .landing-panel, .case-card, .evidence-card, .kpi-card, .dash-panel, .report-sheet, .ev-detail-card {
+  background:linear-gradient(112deg,rgba(246,239,218,.98),rgba(224,214,190,.98) 62%,rgba(199,187,161,.98)) !important;
+  color:#25231e !important; border:1px solid rgba(255,255,255,.58) !important;
+  border-radius:3px 3px 9px 4px !important;
+  box-shadow:0 20px 34px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 5px rgba(80,63,38,.12),5px 7px 0 rgba(0,0,0,.17) !important;
+  transform-style:preserve-3d; position:relative; overflow:visible;
+}
+.panel::after, .landing-panel::after, .case-card::after, .evidence-card::after, .kpi-card::after, .dash-panel::after, .report-sheet::after, .ev-detail-card::after {
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; opacity:.16;
+  background:repeating-linear-gradient(0deg,rgba(70,57,35,.08) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(255,255,255,.35),transparent 40%);
+}
+.panel::before, .landing-panel::before, .case-card::before, .evidence-card::before, .kpi-card::before, .dash-panel::before, .report-sheet::before, .ev-detail-card::before {
+  content:""; position:absolute; z-index:5; top:-10px; left:23%; width:17px; height:17px;
+  transform:translateX(-50%) rotate(-24deg) skewY(-8deg); border-radius:50% 48% 44% 50%;
+  background:radial-gradient(circle at 30% 25%,#fff 0 5%,#e5e7e5 10%,#9ca5a7 27%,#4b565b 49%,#1d2529 67%,#080c0e 76%);
+  border:1px solid rgba(235,241,239,.8); box-shadow:2px 3px 3px rgba(0,0,0,.7),inset -2px -2px 3px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.25);
+}
+.panel:nth-of-type(3n)::before, .dash-panel:nth-of-type(3n)::before, .case-card:nth-child(3n)::before { left:76%; transform:translateX(-50%) rotate(19deg) skewY(7deg); }
+.panel h1,.panel h2,.panel h3,.panel h4,.landing-panel h1,.landing-panel h2,.landing-panel h3,.case-card h3,.evidence-card h3,.kpi-card strong,.dash-panel h3,.report-sheet h2,.ev-detail-card h3 { color:#25231e !important; }
+.panel p,.panel label,.panel small,.landing-panel p,.case-card p,.evidence-card p,.dash-panel p,.report-sheet p,.ev-detail-card p { color:#514b40; }
+.panel input,.panel textarea,.panel select,.landing-panel input,.landing-panel textarea { background:rgba(255,255,255,.62) !important; color:#211f1a !important; border-color:rgba(71,62,47,.28) !important; }
+.panel button,.landing-panel button,.case-card button,.evidence-card button { box-shadow:0 3px 0 rgba(74,60,39,.22); }
+.panel:hover,.landing-panel:hover,.case-card:hover,.evidence-card:hover,.kpi-card:hover,.dash-panel:hover { transform:perspective(1100px) rotateX(1.3deg) rotateY(-.7deg) translateY(-4px) rotateZ(-.25deg); box-shadow:0 27px 42px rgba(0,0,0,.78),inset 0 1px 0 #fff,7px 9px 0 rgba(0,0,0,.2) !important; }
+@keyframes lampTremble { 0%,100%{transform:translateX(-50%) rotate(var(--lamp-angle))} 25%{transform:translateX(-50%) rotate(calc(var(--lamp-angle) + 1.8deg))} 55%{transform:translateX(-50%) rotate(calc(var(--lamp-angle) - 1.2deg))} 78%{transform:translateX(-50%) rotate(calc(var(--lamp-angle) + .5deg))} }
+.lamp-pendulum.is-hit { animation:lampTremble .65s ease-out; }
+@media(max-width:650px) {
+ .moving-spotlight { width:100vw; }
+ .lamp-cord { height:52px; }
+ .lamp-cap { top:47px; }
+ .spotlight-source { top:57px; width:86px; height:29px; }
+ .spotlight-beam { top:83px; width:120vw; filter:blur(22px); }
+ .spotlight-floor { top:calc(100vh - 30px); }
+ .panel,.landing-panel,.case-card,.evidence-card,.kpi-card,.dash-panel,.report-sheet,.ev-detail-card { margin-top:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .lamp-pendulum,.spotlight-beam,.starfield { animation:none !important; } }
