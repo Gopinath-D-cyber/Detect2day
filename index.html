@@ -20,7 +20,6 @@
     </div>
   </div>
   <div class="light-spill" aria-hidden="true"></div>
-  <div class="lamp-brightness-control no-print" aria-label="Spotlight brightness control"><span aria-hidden="true">☼</span><label for="lamp-brightness">Light</label><input id="lamp-brightness" type="range" min="10" max="100" value="75" aria-label="Adjust spotlight brightness"><output id="lamp-brightness-value">75%</output></div>
   <div id="glass-burst-layer" aria-hidden="true"></div>
 
   <!-- LANDING PORTAL -->
@@ -697,6 +696,10 @@
         </div>
       </div>
 
+      <div class="assistant-brightness-control" aria-label="Spotlight brightness control">
+        <div class="assistant-brightness-heading"><span aria-hidden="true">☼</span><label for="lamp-brightness">Room brightness</label><output id="lamp-brightness-value" for="lamp-brightness">75%</output></div>
+        <input id="lamp-brightness" type="range" min="10" max="100" value="75" aria-label="Adjust hanging lamp brightness">
+      </div>
       <div class="ai-assistant-tabs" role="tablist" aria-label="Assistant tools">
         <button class="assistant-tab" id="assistant-chat-tab" type="button" role="tab" aria-selected="false">Chat assistant</button>
         <button class="assistant-tab active" id="assistant-notes-tab" type="button" role="tab" aria-selected="true">Quick notes</button>

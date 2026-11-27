@@ -1757,16 +1757,17 @@ code {
   right: 24px;
   bottom: 22px;
   z-index: 95;
-  display: none;
+  display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-}
-
-.ai-robot-widget.is-visible {
-  display: flex;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1400;
   animation: robotFloatIn 0.36s var(--ease);
 }
+
+.ai-robot-widget.is-visible { display: flex; }
 
 @keyframes robotFloatIn {
   from { opacity: 0; transform: translateY(18px) scale(0.95); }
@@ -2231,7 +2232,8 @@ body { background:#020205 !important; color:#e9e5dc; }
 .spotlight-floor { position:absolute; top:calc(100vh - 36px); left:50%; width:min(620px,85vw); height:34px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse,rgba(255,248,232,.42),rgba(255,231,196,.12) 40%,transparent 75%); filter:blur(8px); }
 .light-spill { position:fixed; z-index:4; inset:0; pointer-events:none; background:radial-gradient(ellipse 340px 76vh at calc(50% + var(--lamp-x)) 43%,rgba(255,239,211,.095),rgba(255,228,190,.035) 52%,transparent 100%); mix-blend-mode:screen; transition:background-position .2s; }
 /* App surfaces sit above the light beam; the beam and spill illuminate them subtly. */
-#landing-view, #app-shell, .modal-backdrop, .ai-robot-widget, #toast-container { position:relative; z-index:3; }
+#landing-view, #app-shell, .modal-backdrop, #toast-container { position:relative; z-index:3; }
+.ai-robot-widget { position:fixed !important; right:24px; bottom:22px; z-index:1400 !important; }
 /* Pinned case-file paper: warm paper grain, lifted edges and a believable angled tack */
 .panel, .landing-panel, .case-card, .evidence-card, .kpi-card, .dash-panel, .report-sheet, .ev-detail-card {
   background:linear-gradient(112deg,rgba(246,239,218,.98),rgba(224,214,190,.98) 62%,rgba(199,187,161,.98)) !important;
@@ -2275,10 +2277,12 @@ body { background:#020205 !important; color:#e9e5dc; }
 .spotlight-beam { opacity:calc(var(--lamp-brightness) * .92); filter:blur(18px) brightness(calc(.25 + var(--lamp-brightness) * 1.1)); }
 .spotlight-floor { opacity:var(--lamp-brightness); }
 .light-spill { opacity:var(--lamp-brightness); }
-.lamp-brightness-control { position:fixed; z-index:110; top:16px; right:18px; display:flex; align-items:center; gap:9px; padding:9px 12px; color:#e5e7eb; background:rgba(10,12,16,.84); border:1px solid rgba(210,220,235,.22); border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.08); backdrop-filter:blur(12px); font-size:12px; }
-.lamp-brightness-control span { color:#f5dca9; font-size:17px; }
-.lamp-brightness-control input { width:100px; accent-color:#e9c98c; cursor:pointer; }
-.lamp-brightness-control output { min-width:32px; color:#cbd5e1; font-variant-numeric:tabular-nums; }
+.assistant-brightness-control { display:grid; gap:7px; padding:10px 11px; border:1px solid rgba(231,201,145,.22); border-radius:11px; background:linear-gradient(145deg,rgba(45,40,32,.58),rgba(8,10,14,.82)); box-shadow:inset 0 1px rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.2); }
+.assistant-brightness-heading { display:flex; align-items:center; gap:8px; color:#e8e4dc; font-size:12px; }
+.assistant-brightness-heading span { color:#f3d49b; font-size:18px; text-shadow:0 0 12px rgba(255,211,137,.55); }
+.assistant-brightness-heading label { flex:1; cursor:pointer; }
+.assistant-brightness-heading output { color:#f1d9ad; font-variant-numeric:tabular-nums; }
+.assistant-brightness-control input { width:100%; accent-color:#e9c98c; cursor:pointer; }
 /* Replace the previous cream paper override with charcoal/graphite case-file cards. */
 .panel, .landing-panel, .case-card, .evidence-card, .kpi-card, .dash-panel, .report-sheet, .ev-detail-card {
   color:#e5e7eb !important;
@@ -2305,8 +2309,12 @@ body { background:#020205 !important; color:#e9e5dc; }
 .case-report-printable h3 { margin:18px 0 8px; color:#e8edf5; }
 .case-report-actions { position:sticky; bottom:0; padding:12px 0 2px; background:linear-gradient(transparent,rgba(12,14,19,.98) 30%); }
 @media(max-width:650px) {
- .lamp-brightness-control { top:8px; right:8px; padding:7px 9px; gap:6px; }
- .lamp-brightness-control input { width:68px; }
+ .assistant-brightness-control { padding:9px; }
  .ai-robot-widget { z-index:130 !important; }
 }
 @media print { .case-report-actions,.no-print { display:none !important; } }
+
+/* Keep the assistant floating above every app view and modal layer. */
+.ai-robot-widget { position:fixed !important; display:flex !important; right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom)); z-index:2147483000 !important; }
+.ai-robot-panel { max-height:min(78vh, 720px); overflow-y:auto; overscroll-behavior:contain; }
+@media (max-width:600px) { .ai-robot-widget { right:10px; bottom:10px; } .ai-robot-panel { width:min(390px, calc(100vw - 20px)); max-height:76dvh; } }

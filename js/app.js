@@ -228,6 +228,7 @@
     const shellHidden = document.getElementById("app-shell").classList.contains("is-hidden");
     const robot = document.getElementById("ai-robot-widget");
     robot.classList.add("is-visible");
+    robot.style.display = "flex";
 
     setMenuOpen(false);
     refreshView(viewId);
@@ -1393,9 +1394,12 @@
       const saved = localStorage.getItem("detect2night-lamp-brightness") || "75";
       brightness.value = saved;
       document.documentElement.style.setProperty("--lamp-brightness", String(Number(saved) / 100));
+      const brightnessOutput = document.getElementById("lamp-brightness-value");
+      if (brightnessOutput) brightnessOutput.textContent = `${saved}%`;
       brightness.addEventListener("input", () => {
         const value = Number(brightness.value);
         document.documentElement.style.setProperty("--lamp-brightness", String(value / 100));
+        if (brightnessOutput) brightnessOutput.textContent = `${value}%`;
         localStorage.setItem("detect2night-lamp-brightness", String(value));
       });
     }
