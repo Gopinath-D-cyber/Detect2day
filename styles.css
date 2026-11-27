@@ -2111,3 +2111,59 @@ code {
     color: #000000;
   }
 }
+
+/* Detect2day interaction polish: dimensional cards and animated detail dialogs */
+.panel, .dash-panel, .case-card, .ev-detail-card, .report-preview-panel {
+  transform-style: preserve-3d;
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.panel:hover, .dash-panel:hover {
+  transform: perspective(1100px) translateY(-3px) rotateX(.45deg);
+  box-shadow: 0 20px 48px rgba(0,0,0,.34), 0 0 24px rgba(105,190,255,.06);
+}
+.case-card {
+  background: linear-gradient(145deg, rgba(31,42,58,.96), rgba(10,15,25,.98));
+  box-shadow: 0 9px 22px rgba(0,0,0,.24), inset 1px 1px 0 rgba(255,255,255,.07);
+}
+.case-card:hover {
+  transform: perspective(900px) translateY(-5px) rotateX(1.1deg) rotateY(-.5deg);
+  border-color: rgba(110,190,255,.72);
+  box-shadow: 0 18px 36px rgba(0,0,0,.38), 0 0 22px rgba(75,160,255,.12);
+}
+.case-card.is-active-case { border-color: rgba(116,195,255,.9); }
+.modal-backdrop:not(.is-hidden) { animation: caseBackdropIn .18s ease both; backdrop-filter: blur(9px); }
+.modal-card { animation: caseModalIn .28s cubic-bezier(.2,.8,.2,1) both; }
+.case-report-modal { width: min(1000px, 96vw); max-height: 90vh; }
+.case-report-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:18px; }
+.case-report-actions .btn { margin-left:auto; }
+.case-report-section { margin:18px 0 22px; padding:16px; border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.025); }
+.case-report-section h3 { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 13px; font-size:15px; }
+.case-report-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.case-report-grid .kv-box { min-width:0; }
+.case-report-notes { margin:14px 0 0; color:var(--text-soft); line-height:1.65; }
+.report-count { color:var(--text-muted); font-size:11px; font-weight:500; }
+.report-table-wrap { overflow-x:auto; }
+.case-report-table { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+.case-report-table th,.case-report-table td { padding:10px 9px; border-bottom:1px solid var(--border); vertical-align:top; }
+.case-report-table th { color:var(--text-muted); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.report-finding { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:12px 0; border-top:1px solid var(--border); }
+.report-finding:first-of-type { border-top:0; }
+.report-finding p,.case-report-timeline p { margin:5px 0; color:var(--text-soft); line-height:1.55; }
+.report-finding small,.case-report-timeline small { color:var(--text-muted); }
+.case-report-timeline { display:grid; gap:0; }
+.case-report-timeline article { display:grid; grid-template-columns:150px 1fr; gap:14px; padding:12px 0; border-top:1px solid var(--border); }
+.case-report-timeline time { color:var(--text-muted); font:11px var(--mono); }
+.report-disclaimer { color:var(--text-muted); font-size:11px; line-height:1.55; }
+@keyframes caseBackdropIn { from { opacity:0 } to { opacity:1 } }
+@keyframes caseModalIn { from { opacity:0; transform:translateY(18px) scale(.975) rotateX(2deg) } to { opacity:1; transform:translateY(0) scale(1) rotateX(0) } }
+@media (max-width:700px) { .case-report-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .case-report-timeline article { grid-template-columns:1fr; gap:5px; } .case-report-actions .btn { margin-left:0; } }
+@media print {
+  body * { visibility:hidden !important; }
+  #modal-backdrop, #modal-backdrop * { visibility:visible !important; }
+  #modal-backdrop { position:absolute; inset:0; display:block; padding:0; background:#fff; }
+  #modal-backdrop .modal-card { width:100%; max-height:none; overflow:visible; box-shadow:none; border:0; background:#fff; color:#111; }
+  #modal-close-btn, .case-report-actions .btn { display:none !important; }
+  .case-report-section { break-inside:avoid; background:#fff; border-color:#ccc; }
+  .case-report-section h3,.case-report-table,.report-finding strong,.case-report-timeline strong { color:#111; }
+  .case-report-notes,.report-finding p,.case-report-timeline p,.report-disclaimer { color:#333; }
+}

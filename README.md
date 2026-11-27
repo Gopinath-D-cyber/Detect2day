@@ -1,18 +1,35 @@
-# BrainstormDF — Vercel static deployment
+# Detect2day
 
-This version explicitly tells Vercel to serve the project as static files using `@vercel/static`.
-All website files are at the repository root; there is no Node server or package.json.
+Static digital-forensics dashboard with case management, evidence tracking, phishing checks, timeline, and case reports.
 
-## Important: replace the GitHub repository contents
+## Folder structure
 
-1. Extract this ZIP.
-2. In your GitHub repository, remove the previous deployment files/folders, then upload the CONTENTS of this ZIP directly into the repository root.
-3. Confirm `index.html` and `vercel.json` are visible at the top level of the GitHub repository (not inside an extra nested folder).
-4. Make sure there is no old root `package.json` or `server.js` left in the repository.
-5. Commit the changes and let Vercel redeploy.
+```text
+Detect2day/
+├── data/
+│   └── store.json
+├── js/
+│   ├── app.js
+│   ├── default-seed.js
+│   └── json-storage.js
+├── index.html
+├── README.md
+├── styles.css
+└── vercel.json
+```
 
-If Vercel still runs `npm install` or searches for a Node entrypoint, open Vercel Project → Settings → General → Root Directory and set it to the folder that directly contains `index.html` and `vercel.json`. Also check that the connected GitHub commit contains those files at that exact level.
+## Run locally
 
-This is a static demo. Records are stored in each visitor's browser, not shared across devices/users. For shared persistent case storage, add a hosted database and authentication.
+Open `index.html` in a modern browser, or serve this folder with any static web server. The app uses browser local storage as its local persistence fallback.
 
-The phishing checker is heuristic only, not antivirus software, and cannot guarantee a file or link is safe.
+## Deploy
+
+Upload the CONTENTS of this folder to the repository root so `index.html` and `vercel.json` are at the top level. Configure the hosting project root to this folder if needed.
+
+## Case details and reports
+
+Open **Case Management**, then click any case card to open its full details popup. The popup includes the case overview, evidence register, threat findings, and investigation timeline. Use **Print / Save Report** to print or save the report as PDF from the browser.
+
+## Notes
+
+This is a static demo. Browser-local records are not shared between devices or users. Phishing checks are heuristic and are not a replacement for antivirus or a dedicated security review.

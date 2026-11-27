@@ -660,6 +660,53 @@
     document.getElementById("modal-backdrop").classList.remove("is-hidden");
   }
 
+  function showCaseDetailsDialog(caseId) {
+    const c = appState.cases.find((item) => item.id === caseId);
+    if (!c) return;
+    const evidence = appState.evidence.filter((item) => item.caseId === caseId);
+    const threats = appState.threats.filter((item) => item.caseId === caseId);
+    const events = appState.timeline.filter((item) => item.caseId === caseId)
+      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    const verified = evidence.filter((item) => item.verification === "VERIFIED").length;
+    document.getElementById("modal-eyebrow").textContent = "CASE MANAGEMENT · FULL RECORD";
+    document.getElementById("modal-title").textContent = c.id + " · " + c.title;
+    document.getElementById("modal-body").innerHTML = `
+      <div class="case-report-actions">
+        <span class="pill ${badgeClass(c.priority)}">${sanitize(c.priority)} PRIORITY</span>
+        <span class="pill ${badgeClass(c.status)}">${sanitize(c.status)}</span>
+        <button class="btn btn-primary btn-sm" type="button" data-case-print>Print / Save Report</button>
+      </div>
+      <section class="case-report-section">
+        <h3>Case overview</h3>
+        <div class="case-report-grid">
+          <div class="kv-box"><span>CASE ID</span><strong>${sanitize(c.id)}</strong></div>
+          <div class="kv-box"><span>LEAD INVESTIGATOR</span><strong>${sanitize(c.investigator)}</strong></div>
+          <div class="kv-box"><span>STATUS</span><strong>${sanitize(c.status)}</strong></div>
+          <div class="kv-box"><span>PRIORITY</span><strong>${sanitize(c.priority)}</strong></div>
+          <div class="kv-box"><span>PROGRESS</span><strong>${Number(c.progress) || 0}%</strong></div>
+          <div class="kv-box"><span>CREATED</span><strong>${sanitize(formatTime(c.createdAt))}</strong></div>
+        </div>
+        <p class="case-report-notes">${sanitize(c.notes || "No case notes recorded.")}</p>
+      </section>
+      <section class="case-report-section">
+        <h3>Evidence register <span class="report-count">${evidence.length} items · ${verified} verified</span></h3>
+        ${evidence.length ? `<div class="report-table-wrap"><table class="case-report-table"><thead><tr><th>Evidence ID</th><th>File</th><th>Type</th><th>Verification</th><th>Custody</th></tr></thead><tbody>${evidence.map(ev => `<tr><td>${sanitize(ev.id)}</td><td>${sanitize(ev.name)}</td><td>${sanitize(ev.type)}</td><td>${sanitize(ev.verification)}</td><td>${sanitize(ev.custodyStatus)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="panel-sub">No evidence has been attached to this case.</p>`}
+      </section>
+      <section class="case-report-section">
+        <h3>Threat findings <span class="report-count">${threats.length} findings</span></h3>
+        ${threats.length ? threats.map(t => `<article class="report-finding"><div><strong>${sanitize(t.title)}</strong><p>${sanitize(t.detail)}</p><small>${sanitize(t.category)} · ${sanitize(t.evidenceId || "No evidence link")}</small></div><span class="pill ${badgeClass(t.severity)}">${sanitize(t.severity)} · ${Number(t.score) || 0}/100</span></article>`).join("") : `<p class="panel-sub">No threat findings recorded.</p>`}
+      </section>
+      <section class="case-report-section">
+        <h3>Investigation timeline <span class="report-count">${events.length} events</span></h3>
+        ${events.length ? `<div class="case-report-timeline">${events.map(ev => `<article><time>${sanitize(formatTime(ev.timestamp))}</time><div><strong>${sanitize(ev.title)}</strong><p>${sanitize(ev.description)}</p><small>${sanitize(ev.category)} · ${sanitize(ev.severity)}</small></div></article>`).join("")}</div>` : `<p class="panel-sub">No timeline events recorded.</p>`}
+      </section>
+      <p class="report-disclaimer">Generated from the current Detect2day case records. Review findings and source evidence before treating this report as a final forensic conclusion.</p>
+    `;
+    const backdrop = document.getElementById("modal-backdrop");
+    backdrop.querySelector(".modal-card").classList.add("case-report-modal");
+    backdrop.classList.remove("is-hidden");
+  }
+
   function rollNextCaseId() {
     const nums = appState.cases
       .map((c) => parseInt(String(c.id).split("-").pop(), 10))
@@ -1475,6 +1522,7 @@
         await persist();
         updateSidebarState();
         renderCasesAndLab();
+        showCaseDetailsDialog(card.dataset.selectCase);
       }
     });
 
@@ -1685,10 +1733,15 @@
     // Modal
     document.getElementById("modal-close-btn").addEventListener("click", () => {
       document.getElementById("modal-backdrop").classList.add("is-hidden");
+      document.querySelector(".modal-card").classList.remove("case-report-modal");
+    });
+    document.getElementById("modal-body").addEventListener("click", (e) => {
+      if (e.target.closest("[data-case-print]")) window.print();
     });
     document.getElementById("modal-backdrop").addEventListener("click", (e) => {
       if (e.target.id === "modal-backdrop") {
         document.getElementById("modal-backdrop").classList.add("is-hidden");
+        document.querySelector(".modal-card").classList.remove("case-report-modal");
       }
     });
   }
