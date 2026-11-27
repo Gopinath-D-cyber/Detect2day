@@ -1552,6 +1552,21 @@
       btn.addEventListener("click", () => navigateTo(btn.dataset.jump));
     });
 
+    // The Case Records Overview dashboard panel opens the full case-management view.
+    document.querySelectorAll("[data-open-cases]").forEach((panel) => {
+      const openCases = (event) => {
+        if (event.type === "click" && event.target.closest("button")) return;
+        navigateTo("cases");
+      };
+      panel.addEventListener("click", openCases);
+      panel.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          navigateTo("cases");
+        }
+      });
+    });
+
     document.getElementById("active-case-select").addEventListener("change", async (e) => {
       appState.activeCaseId = e.target.value;
       selectedEvidenceId = null;
