@@ -2188,3 +2188,29 @@ button:active, .nav-item:active, .chip-btn:active { transform: translateY(1px) s
  .assistant-note-photos { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(prefers-reduced-motion:reduce) { .ai-robot-fab,.reactor-ring,.ai-robot-fab.reactor-fire,.ai-robot-fab.reactor-fire .reactor-core,.ai-robot-fab.reactor-fire::after { animation:none !important; } }
+
+
+/* DETECT2NIGHT CINEMATIC SPOTLIGHT + STARFIELD */
+html, body { background:#020307; }
+body { isolation:isolate; background:radial-gradient(ellipse at 50% -15%,rgba(18,28,48,.34),transparent 48%),#020307 !important; }
+.starfield, .starfield::before, .starfield::after { position:fixed; inset:0; pointer-events:none; z-index:-2; content:""; }
+.starfield { opacity:.78; background-image:radial-gradient(1px 1px at 8% 16%,#fff 98%,transparent),radial-gradient(1px 1px at 22% 72%,#b9d8ff 98%,transparent),radial-gradient(1.5px 1.5px at 44% 28%,#fff 98%,transparent),radial-gradient(1px 1px at 68% 14%,#fff 98%,transparent),radial-gradient(1px 1px at 82% 64%,#d5e8ff 98%,transparent),radial-gradient(1.5px 1.5px at 93% 36%,#fff 98%,transparent),radial-gradient(1px 1px at 58% 86%,#fff 98%,transparent); background-size:370px 310px; animation:starDrift 95s linear infinite; }
+.starfield::before { opacity:.55; background-image:radial-gradient(1px 1px at 12% 44%,#fff 98%,transparent),radial-gradient(1px 1px at 34% 8%,#fff 98%,transparent),radial-gradient(1px 1px at 77% 22%,#fff 98%,transparent),radial-gradient(1px 1px at 90% 82%,#b9d8ff 98%,transparent); background-size:520px 430px; animation:starDrift 145s linear infinite reverse; }
+.starfield::after { background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.09),transparent 44%); }
+@keyframes starDrift { to { background-position:370px 310px; } }
+.moving-spotlight { position:fixed; z-index:-1; top:0; left:50%; width:min(520px,70vw); height:100vh; transform:translate3d(-50%,var(--spotlight-scroll,0px),0); pointer-events:none; filter:drop-shadow(0 0 24px rgba(255,244,220,.12)); will-change:transform; }
+.spotlight-source { position:absolute; top:22px; left:50%; width:84px; height:25px; transform:translateX(-50%) perspective(90px) rotateX(-12deg); border-radius:50%; background:radial-gradient(ellipse,#fff 0 38%,#fff6e9 60%,rgba(255,220,170,.35) 78%,transparent 100%); box-shadow:0 0 18px 8px rgba(255,245,225,.42),0 0 62px 20px rgba(255,229,190,.16); }
+.spotlight-beam { position:absolute; top:37px; left:50%; width:100%; height:min(82vh,900px); transform:translateX(-50%); clip-path:polygon(43% 0,57% 0,100% 100%,0 100%); background:linear-gradient(180deg,rgba(255,248,232,.21),rgba(255,245,225,.085) 36%,rgba(255,244,225,.025) 76%,transparent); filter:blur(15px); opacity:.9; }
+.spotlight-floor { position:absolute; top:min(82vh,900px); left:50%; width:92%; height:22px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse,rgba(255,255,255,.5),rgba(255,245,225,.14) 40%,transparent 75%); filter:blur(5px); }
+/* Paper evidence cards, each held by a small metal pin */
+.panel, .landing-panel, .case-card, .evidence-card, .kpi-card, .dash-panel, .report-sheet, .ev-detail-card { position:relative; background:linear-gradient(145deg,rgba(23,26,32,.94),rgba(9,11,16,.96)) !important; border:1px solid rgba(220,232,255,.19) !important; border-radius:5px 5px 11px 11px !important; box-shadow:0 16px 28px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.08),4px 5px 0 rgba(0,0,0,.24) !important; transform-style:preserve-3d; }
+.panel::before, .landing-panel::before, .case-card::before, .evidence-card::before, .kpi-card::before, .dash-panel::before, .report-sheet::before, .ev-detail-card::before { content:""; position:absolute; z-index:3; top:-7px; left:50%; width:13px; height:13px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle at 32% 28%,#fff 0 9%,#cbd3dc 18%,#68727e 48%,#202832 70%,#080b10 100%); border:1px solid rgba(255,255,255,.55); box-shadow:0 2px 3px #000,0 0 0 2px rgba(0,0,0,.38),0 0 9px rgba(210,225,255,.16); }
+.panel:hover, .landing-panel:hover, .case-card:hover, .evidence-card:hover, .kpi-card:hover { transform:perspective(900px) rotateX(1.2deg) rotateY(-.6deg) translateY(-3px); }
+#glass-burst-layer { position:fixed; inset:0; z-index:9998; pointer-events:none; overflow:hidden; }
+.glass-shard { position:absolute; width:var(--w,10px); height:var(--h,16px); left:var(--x); top:var(--y); opacity:0; background:linear-gradient(135deg,rgba(238,252,255,.95),rgba(89,185,255,.4) 45%,rgba(255,255,255,.06)); border:1px solid rgba(225,249,255,.62); clip-path:polygon(50% 0,100% 35%,68% 100%,0 72%); filter:drop-shadow(0 0 5px rgba(125,218,255,.65)); animation:glassShot .62s cubic-bezier(.12,.7,.2,1) forwards; }
+.glass-shard::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9),transparent 65%); }
+@keyframes glassShot { 0% { opacity:0; transform:translate(0,0) scale(.15) rotate(0); } 12% { opacity:1; } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.8) rotate(var(--rot)); } }
+.spotlight-hit { animation:spotlightImpact .42s ease-out; }
+@keyframes spotlightImpact { 0%,100% { transform:translate3d(0,0,0); } 18% { transform:translate3d(-5px,2px,0) rotate(-.18deg); } 38% { transform:translate3d(5px,-2px,0) rotate(.18deg); } 58% { transform:translate3d(-3px,1px,0); } 78% { transform:translate3d(2px,-1px,0); } }
+@media(max-width:650px) { .moving-spotlight { width:100vw; opacity:.82; } .spotlight-source { width:66px; height:19px; } .spotlight-beam { filter:blur(19px); } .panel,.landing-panel,.case-card,.evidence-card,.kpi-card,.dash-panel,.report-sheet,.ev-detail-card { box-shadow:0 10px 20px rgba(0,0,0,.65) !important; } }
+@media(prefers-reduced-motion:reduce) { .starfield,.starfield::before,.glass-shard,.spotlight-hit { animation:none !important; } }
