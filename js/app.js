@@ -658,7 +658,7 @@
         ${timeline.length ? `<h3>Investigation timeline</h3><ol>${timeline.map(t=>`<li>${sanitize(t.timestamp || t.date || "Date not recorded")} — ${sanitize(t.title || t.description || t.event || "Event")}</li>`).join("")}</ol>` : ""}
         <p class="case-report-foot">Generated ${sanitize(formatTime(new Date().toISOString()))} · Detect2night local case report</p>
       </div>
-      <div class="case-report-actions no-print"><button class="btn btn-primary" type="button" data-print-case-report>Print case report / Save as PDF</button></div>`;
+      <div class="case-report-actions no-print"><button class="btn btn-primary" type="button" data-print-case-report>Print case report / Save as PDF</button><button class="btn btn-secondary" type="button" data-share-modal-report>Share report</button></div>`;
     showModalWithData("CASE MANAGEMENT · REPORT", caseObj.id + " — " + caseObj.title, html);
   }
 
@@ -669,6 +669,34 @@
     if (!win) { notify("Allow pop-ups to print the case report."); return; }
     win.document.write(`<!doctype html><html><head><title>Detect2night Case Report</title><meta charset="utf-8"><style>body{font:14px Arial,sans-serif;color:#171717;padding:32px;line-height:1.5}h2{font-size:24px}h3{margin:24px 0 8px;border-bottom:1px solid #bbb;padding-bottom:5px}.case-report-heading span{letter-spacing:2px;font-size:11px}.case-report-stats{display:flex;gap:24px;padding:14px;background:#eee}.case-report-stats span{display:flex;gap:8px}table{width:100%;border-collapse:collapse}th,td{text-align:left;border:1px solid #bbb;padding:8px;font-size:12px}.case-report-foot{margin-top:32px;color:#666;font-size:11px}@media print{body{padding:0}}</style></head><body>${content.innerHTML}</body></html>`);
     win.document.close(); win.focus(); win.print();
+  }
+
+  function printModalReport() {
+    const content = document.querySelector("#modal-body .case-report-printable") || document.getElementById("modal-body");
+    if (!content || !content.innerText.trim()) return;
+    const win = window.open("", "_blank", "width=900,height=720");
+    if (!win) { notify("Allow pop-ups to print the report."); return; }
+    win.document.write(`<!doctype html><html><head><title>Detect2night Report</title><meta charset="utf-8"><style>body{font:14px Arial,sans-serif;color:#171717;padding:32px;line-height:1.55}h2{font-size:24px}h3{margin:22px 0 8px;border-bottom:1px solid #bbb;padding-bottom:5px}.kv-box{padding:10px;border:1px solid #ccc;margin:8px 0}.pill{font-weight:bold}li{margin:6px 0}@media print{body{padding:0}}</style></head><body>${content.innerHTML}</body></html>`);
+    win.document.close(); win.focus(); win.print();
+  }
+
+  async function shareModalReport() {
+    const content = document.getElementById("modal-body");
+    if (!content || !content.innerText.trim()) return;
+    const title = document.getElementById("modal-title").textContent || "Detect2night report";
+    const text = `${title}\n\n${content.innerText.trim()}`;
+    try {
+      if (navigator.share) await navigator.share({ title, text });
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        notify("Report copied. You can paste it into a message or email.");
+      } else {
+        downloadFile("detect2night-report.txt", text, "text/plain");
+        notify("Report downloaded for sharing.");
+      }
+    } catch (err) {
+      if (err && err.name !== "AbortError") notify("Could not open the share menu. Try printing or copying the report.");
+    }
   }
 
   function showModalWithData(eyebrow, title, html) {
@@ -1553,7 +1581,8 @@
         await persist();
         updateSidebarState();
         renderCasesAndLab();
-        openCaseReport(c);
+        const selectedCase = appState.cases.find((item) => item.id === card.dataset.selectCase);
+        if (selectedCase) openCaseReport(selectedCase);
       }
     });
 
@@ -1697,7 +1726,7 @@
             : "Potentially suspicious indicators were detected. Do not enter credentials or open attachments until independently verified.";
         const details = found.meta || {};
         const findings = Array.isArray(found.reasons) ? found.reasons.filter(Boolean) : [];
-        const reportHtml = `<div class="phish-report-head"><span class="pill ${badgeClass(found.verdict)}">${sanitize(found.verdict)} · ${sanitize(found.score)}/100</span><p>${sanitize(explanation)}</p></div><h3>Inspection report</h3><div class="kv-box"><span>INSPECTED ITEM</span><strong style="word-break:break-all">${sanitize(found.target || "Unknown item")}</strong></div><div class="kv-box"><span>TYPE / SCAN ID</span><strong>${sanitize(found.kind || "Unknown")} · ${sanitize(found.id || "N/A")}</strong></div><div class="kv-box"><span>SCANNED</span><strong>${sanitize(found.scannedAt ? formatTime(found.scannedAt) : "Time not recorded")}</strong></div><h3>Why this risk level?</h3>${findings.length ? `<ul class="verdict-reasons">${findings.map(r => `<li>${sanitize(r)}</li>`).join("")}</ul>` : "<p>No detailed indicators were stored for this scan.</p>"}<h3>Technical details</h3><div class="kv-box"><span>HOST / FILE SIZE</span><strong>${sanitize(details.host || details.size || "Not available")}</strong></div><div class="kv-box"><span>PROTOCOL / SIGNATURE</span><strong>${sanitize(details.protocol || details.magic || "Not available")}</strong></div><h3>Recommended action</h3><p>${found.verdict === "SAFE" ? "Continue with normal caution. Verify the sender and context before trusting links or files." : found.verdict === "DANGEROUS" ? "Do not open or execute. Isolate the file or block the URL, preserve a copy for evidence, and escalate for review." : "Avoid interacting with it. Verify through the official website or a known contact, then rescan if new evidence becomes available."}</p><p class="form-hint">Local heuristic report only; it does not query live threat-intelligence or reputation services.</p>`;
+        const reportHtml = `<div class="phish-report-head"><span class="pill ${badgeClass(found.verdict)}">${sanitize(found.verdict)} · ${sanitize(found.score)}/100</span><p>${sanitize(explanation)}</p></div><h3>Inspection report</h3><div class="kv-box"><span>INSPECTED ITEM</span><strong style="word-break:break-all">${sanitize(found.target || "Unknown item")}</strong></div><div class="kv-box"><span>TYPE / SCAN ID</span><strong>${sanitize(found.kind || "Unknown")} · ${sanitize(found.id || "N/A")}</strong></div><div class="kv-box"><span>SCANNED</span><strong>${sanitize(found.scannedAt ? formatTime(found.scannedAt) : "Time not recorded")}</strong></div><h3>Why this risk level?</h3>${findings.length ? `<ul class="verdict-reasons">${findings.map(r => `<li>${sanitize(r)}</li>`).join("")}</ul>` : "<p>No detailed indicators were stored for this scan.</p>"}<h3>Technical details</h3><div class="kv-box"><span>HOST / FILE SIZE</span><strong>${sanitize(details.host || details.size || "Not available")}</strong></div><div class="kv-box"><span>PROTOCOL / SIGNATURE</span><strong>${sanitize(details.protocol || details.magic || "Not available")}</strong></div><h3>Recommended action</h3><p>${found.verdict === "SAFE" ? "Continue with normal caution. Verify the sender and context before trusting links or files." : found.verdict === "DANGEROUS" ? "Do not open or execute. Isolate the file or block the URL, preserve a copy for evidence, and escalate for review." : "Avoid interacting with it. Verify through the official website or a known contact, then rescan if new evidence becomes available."}</p><p class="form-hint">Local heuristic report only; it does not query live threat-intelligence or reputation services.</p><div class="case-report-actions no-print"><button class="btn btn-primary" type="button" data-print-modal-report>Print inspection report / Save as PDF</button><button class="btn btn-secondary" type="button" data-share-modal-report>Share inspection report</button></div>`;
         showModalWithData("PHISHING INSPECTION · " + found.verdict, "Scan report · " + (found.id || "Record"), reportHtml);
       }
     });
@@ -1843,7 +1872,8 @@
 
     // Modal
     document.getElementById("modal-body").addEventListener("click", (event) => {
-      if (event.target.closest("[data-print-case-report]")) printCaseReport();
+      if (event.target.closest("[data-print-case-report], [data-print-modal-report]")) printModalReport();
+      if (event.target.closest("[data-share-modal-report]")) shareModalReport();
     });
     document.getElementById("modal-close-btn").addEventListener("click", () => {
       document.getElementById("modal-backdrop").classList.add("is-hidden");
