@@ -660,6 +660,32 @@
     showModalWithData("CASE RECORD MANAGEMENT · EVIDENCE", ev.id + " — " + ev.name, html);
   }
 
+  function openCaseRecordsPopup() {
+    const records = (appState.cases || []).slice();
+    const html = `
+      <div class="case-popup-intro">Select a case record below to open its full dossier. Your records remain on this screen.</div>
+      <div class="case-popup-list">
+        ${records.length ? records.map((c) => {
+          const evidenceCount = (appState.evidence || []).filter((e) => e.caseId === c.id).length;
+          return `
+            <button class="case-popup-item" type="button" data-popup-case="${sanitize(c.id)}">
+              <span class="case-popup-main">
+                <span class="case-id-mono">${sanitize(c.id)}</span>
+                <strong>${sanitize(c.title)}</strong>
+                <small>Lead: ${sanitize(c.investigator || "Not recorded")} · Evidence: ${evidenceCount} · Progress: ${Number(c.progress) || 0}%</small>
+              </span>
+              <span class="case-popup-badges">
+                <span class="pill ${badgeClass(c.priority)}">${sanitize(c.priority || "Unassigned")}</span>
+                <span class="pill ${badgeClass(c.status)}">${sanitize(c.status || "Unknown")}</span>
+              </span>
+              <span class="case-popup-arrow" aria-hidden="true">›</span>
+            </button>`;
+        }).join("") : `<div class="empty-state"><p>No case records are available yet.</p></div>`}
+      </div>`;
+    showModalWithData("DETECT2NIGHT · CASE MANAGEMENT", "Case Record Management", html);
+    document.getElementById("modal-card").classList.add("case-records-modal");
+  }
+
   function openCaseReport(caseObj) {
     if (!caseObj || !caseObj.id || !caseObj.title) return;
     const evidence = (appState.evidence || []).filter(e => e.caseId === caseObj.id);
@@ -724,6 +750,7 @@
     const body = String(html || "").trim();
     const plain = body.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
     if (!plain) return false; // Empty / missing records never trigger a popup.
+    document.getElementById("modal-card").classList.remove("case-records-modal");
     document.getElementById("modal-eyebrow").textContent = eyebrow || "Details";
     document.getElementById("modal-title").textContent = title || "Record details";
     document.getElementById("modal-body").innerHTML = body;
@@ -1552,19 +1579,22 @@
       btn.addEventListener("click", () => navigateTo(btn.dataset.jump));
     });
 
-    // The Case Records Overview dashboard panel opens the full case-management view.
+    // Clicking the Case Records Overview opens a centered on-screen popup.
     document.querySelectorAll("[data-open-cases]").forEach((panel) => {
       const openCases = (event) => {
-        if (event.type === "click" && event.target.closest("button")) return;
-        navigateTo("cases");
+        if (event.target.closest("button")) return;
+        openCaseRecordsPopup();
       };
       panel.addEventListener("click", openCases);
       panel.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          navigateTo("cases");
+          openCaseRecordsPopup();
         }
       });
+    });
+    document.querySelectorAll("[data-open-cases-popup]").forEach((button) => {
+      button.addEventListener("click", openCaseRecordsPopup);
     });
 
     document.getElementById("active-case-select").addEventListener("change", async (e) => {
@@ -1974,6 +2004,11 @@
 
     // Modal
     document.getElementById("modal-body").addEventListener("click", (event) => {
+      const caseButton = event.target.closest("[data-popup-case]");
+      if (caseButton) {
+        const found = appState.cases.find((c) => c.id === caseButton.dataset.popupCase);
+        if (found) openCaseReport(found);
+      }
       if (event.target.closest("[data-print-case-report], [data-print-modal-report]")) printModalReport();
       if (event.target.closest("[data-share-modal-report]")) shareModalReport();
     });
