@@ -1,42 +1,30 @@
-# Brainstormdf — Hackathon Build
+# BrainstormDF — Vercel-ready website
 
-A responsive digital-forensics demonstration workspace featuring a dashboard, case record management, evidence intake and integrity records, phishing URL/file heuristics, incident timeline, reports, and a small dashboard assistant.
+This package is prepared as a **static Vercel deployment**. It avoids treating the browser's `app.js` as a server function, which caused the `FUNCTION_INVOCATION_FAILED` error.
 
-## Run locally
+## Deploy (easy steps)
 
-Requirements: Node.js 18 or newer.
+1. Extract this ZIP.
+2. Upload the files and folders inside `BrainstormDF-Vercel-Ready` to the root of your GitHub repository (not the outer ZIP folder).
+3. Commit and push to GitHub.
+4. In Vercel, import or redeploy that repository.
+5. In **Settings → Build & Development Settings**, set:
+   - Framework Preset: **Other**
+   - Build Command: **Override OFF** / leave empty
+   - Output Directory: `public`
+   - Install Command: leave default (there are no dependencies)
+6. Redeploy. Open the generated `.vercel.app` URL.
 
-```bash
-npm start
-```
+`vercel.json` already sets the output directory to `public`.
 
-Open `http://localhost:3000`.
+## Included features
 
-## Deploy as a website
+Dashboard, case record management, phishing URL/file heuristic checker, incident timeline, reports, and browser-side data storage.
 
-This project is a Node.js app because case data is persisted through `/api/store`.
+## Important data note
 
-- **Render:** Create a new Web Service, connect this folder/repository, use Build Command `npm install` (no external dependencies are required) and Start Command `npm start`.
-- **Railway / Fly.io / a Node host:** Deploy the project folder and run `npm start`.
-- The server listens on `process.env.PORT` and writes records to `data/store.json`.
+This is a static deployment. Case records are stored in the visitor's browser (`localStorage`), so changes stay in that browser and are not shared across users or devices. Clearing browser data can remove them. Use the app's export/import controls to back up records. For shared, permanent case storage, connect a hosted database and authentication before using real case data.
 
-For static hosting only, the UI can load its seed/local browser data, but server-side JSON persistence will not be available. Use a Node host for the full experience.
+## Phishing detector note
 
-## Main navigation
-
-Click **Menu** in the workspace header to open Dashboard, Case Record Management, Phishing Detector, Incident Timeline, and Forensic Reports.
-
-## Phishing detector scope
-
-The detector performs local heuristic inspection of URL structure, hostnames, file names, file signatures, and a limited file-content sample. It does **not** execute uploaded files or visit submitted URLs. It is a triage aid, not an antivirus engine, reputation service, sandbox, or guarantee of safety. A SAFE result means no configured warning pattern was found; it does not prove an item is safe. Keep suspicious files isolated and use trusted endpoint security / sandbox services for authoritative analysis.
-
-## Data
-
-- `data/store.json` is the server-side JSON store.
-- The browser also keeps a local fallback copy.
-- Use the app's export/import controls to back up or move demo records.
-- The included sample records are demonstration data; replace them before a real deployment.
-
-## Security note before public launch
-
-This is a hackathon prototype. Before using real case material, add authentication, role-based authorization, audit logging, secure file handling, encrypted storage/backups, rate limiting, and deployment secrets management. Do not expose sensitive evidence or personal data on a public demo instance.
+The detector uses local heuristics. It is not antivirus software and cannot guarantee that a link or file is safe.

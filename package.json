@@ -1,12 +1,6 @@
 {
-  "name": "brainstormdf-hackathon",
-  "version": "2.0.0",
+  "name": "brainstormdf",
+  "version": "1.0.1",
   "private": true,
-  "description": "Brainstormdf digital forensics workspace with case records, evidence tracking, phishing heuristics, timelines and reports.",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check js/app.js && node --check js/default-seed.js && node --check js/json-storage.js"
-  },
-  "engines": { "node": ">=18" }
+  "description": "BrainstormDF digital forensics demo website - Vercel static deployment"
 }
