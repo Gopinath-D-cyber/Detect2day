@@ -227,7 +227,7 @@
 
     const shellHidden = document.getElementById("app-shell").classList.contains("is-hidden");
     const robot = document.getElementById("ai-robot-widget");
-    robot.classList.toggle("is-visible", !shellHidden);
+    robot.classList.add("is-visible");
 
     setMenuOpen(false);
     refreshView(viewId);
@@ -636,6 +636,38 @@
     await persist();
     renderCasesAndLab();
     notify(ev.id + " SHA-256 verified.");
+  }
+
+  function openCaseReport(caseObj) {
+    if (!caseObj || !caseObj.id || !caseObj.title) return;
+    const evidence = (appState.evidence || []).filter(e => e.caseId === caseObj.id);
+    const threats = (appState.threats || []).filter(t => t.caseId === caseObj.id);
+    const timeline = (appState.timeline || []).filter(t => t.caseId === caseObj.id)
+      .slice().sort((a,b) => String(a.timestamp || "").localeCompare(String(b.timestamp || "")));
+    const hasData = Boolean(caseObj.id && caseObj.title && (caseObj.notes || evidence.length || threats.length || timeline.length || caseObj.investigator));
+    if (!hasData) return;
+    const html = `
+      <div class="case-report-printable">
+        <div class="case-report-heading"><span>DETECT2NIGHT · CASE DOSSIER</span><h2>${sanitize(caseObj.id)} — ${sanitize(caseObj.title)}</h2>
+        <p>Lead investigator: ${sanitize(caseObj.investigator || "Not recorded")} · Status: ${sanitize(caseObj.status || "Unknown")} · Priority: ${sanitize(caseObj.priority || "Unassigned")}</p></div>
+        <h3>Case summary</h3><p>${sanitize(caseObj.notes || "No case summary recorded.")}</p>
+        <div class="case-report-stats"><span>Evidence <b>${evidence.length}</b></span><span>Findings <b>${threats.length}</b></span><span>Timeline events <b>${timeline.length}</b></span></div>
+        ${evidence.length ? `<h3>Evidence register</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Evidence ID</th><th>Name</th><th>Type</th><th>Integrity</th></tr></thead><tbody>${evidence.map(e=>`<tr><td>${sanitize(e.id)}</td><td>${sanitize(e.name)}</td><td>${sanitize(e.type || e.category || "File")}</td><td>${sanitize(e.verification || "Pending")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        ${threats.length ? `<h3>Findings & alerts</h3><ul>${threats.map(t=>`<li><b>${sanitize(t.severity || t.level || "Finding")}</b> — ${sanitize(t.title || t.description || "Untitled finding")}</li>`).join("")}</ul>` : ""}
+        ${timeline.length ? `<h3>Investigation timeline</h3><ol>${timeline.map(t=>`<li>${sanitize(t.timestamp || t.date || "Date not recorded")} — ${sanitize(t.title || t.description || t.event || "Event")}</li>`).join("")}</ol>` : ""}
+        <p class="case-report-foot">Generated ${sanitize(formatTime(new Date().toISOString()))} · Detect2night local case report</p>
+      </div>
+      <div class="case-report-actions no-print"><button class="btn btn-primary" type="button" data-print-case-report>Print case report / Save as PDF</button></div>`;
+    showModalWithData("CASE MANAGEMENT · REPORT", caseObj.id + " — " + caseObj.title, html);
+  }
+
+  function printCaseReport() {
+    const content = document.querySelector("#modal-body .case-report-printable");
+    if (!content) return;
+    const win = window.open("", "_blank", "width=900,height=720");
+    if (!win) { notify("Allow pop-ups to print the case report."); return; }
+    win.document.write(`<!doctype html><html><head><title>Detect2night Case Report</title><meta charset="utf-8"><style>body{font:14px Arial,sans-serif;color:#171717;padding:32px;line-height:1.5}h2{font-size:24px}h3{margin:24px 0 8px;border-bottom:1px solid #bbb;padding-bottom:5px}.case-report-heading span{letter-spacing:2px;font-size:11px}.case-report-stats{display:flex;gap:24px;padding:14px;background:#eee}.case-report-stats span{display:flex;gap:8px}table{width:100%;border-collapse:collapse}th,td{text-align:left;border:1px solid #bbb;padding:8px;font-size:12px}.case-report-foot{margin-top:32px;color:#666;font-size:11px}@media print{body{padding:0}}</style></head><body>${content.innerHTML}</body></html>`);
+    win.document.close(); win.focus(); win.print();
   }
 
   function showModalWithData(eyebrow, title, html) {
@@ -1356,6 +1388,17 @@
 
   /* Event Bindings */
   function setupEvents() {
+    const brightness = document.getElementById("lamp-brightness");
+    if (brightness) {
+      const saved = localStorage.getItem("detect2night-lamp-brightness") || "75";
+      brightness.value = saved;
+      document.documentElement.style.setProperty("--lamp-brightness", String(Number(saved) / 100));
+      brightness.addEventListener("input", () => {
+        const value = Number(brightness.value);
+        document.documentElement.style.setProperty("--lamp-brightness", String(value / 100));
+        localStorage.setItem("detect2night-lamp-brightness", String(value));
+      });
+    }
     // Universal tactile click feedback across the interface.
     document.addEventListener("click", (event) => {
       const target = event.target.closest("button, .nav-item, .case-card, .evidence-card, .panel-header");
@@ -1372,7 +1415,7 @@
     document.getElementById("back-landing-btn").addEventListener("click", () => {
       setMenuOpen(false);
       document.getElementById("app-shell").classList.add("is-hidden");
-      document.getElementById("ai-robot-widget").classList.remove("is-visible");
+      document.getElementById("ai-robot-widget").classList.add("is-visible");
       renderLandingSnapshot();
       document.getElementById("landing-view").classList.remove("is-hidden");
     });
@@ -1506,6 +1549,7 @@
         await persist();
         updateSidebarState();
         renderCasesAndLab();
+        openCaseReport(c);
       }
     });
 
@@ -1794,6 +1838,9 @@
     });
 
     // Modal
+    document.getElementById("modal-body").addEventListener("click", (event) => {
+      if (event.target.closest("[data-print-case-report]")) printCaseReport();
+    });
     document.getElementById("modal-close-btn").addEventListener("click", () => {
       document.getElementById("modal-backdrop").classList.add("is-hidden");
     });
