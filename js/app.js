@@ -1407,6 +1407,47 @@
     }
   }
 
+  /* Authentication and user-scoped cloud storage */
+  let authenticatedUser = null;
+  function showLogin(message) {
+    document.getElementById("login-view").classList.remove("is-hidden");
+    document.getElementById("landing-view").classList.add("is-hidden");
+    document.getElementById("app-shell").classList.add("is-hidden");
+    const err = document.getElementById("login-error");
+    if (err) err.textContent = message || "";
+  }
+  function showLanding() {
+    document.getElementById("login-view").classList.add("is-hidden");
+    document.getElementById("landing-view").classList.remove("is-hidden");
+    document.getElementById("app-shell").classList.add("is-hidden");
+    renderLandingSnapshot();
+  }
+  async function authenticate(mode) {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const errorBox = document.getElementById("login-error");
+    const submit = document.getElementById("login-submit-btn");
+    errorBox.textContent = "";
+    if (!email || !password) { errorBox.textContent = "Enter your email and password."; return; }
+    submit.disabled = true;
+    try {
+      const result = mode === "signup" ? await window.Detect2nightAuth.signUp(email, password) : await window.Detect2nightAuth.signIn(email, password);
+      const user = result.user;
+      if (!user || !result.session) {
+        errorBox.textContent = "Account created. Check your email to confirm it, then sign in.";
+        return;
+      }
+      authenticatedUser = user;
+      appState = await window.JsonStorage.initForUser(user.id);
+      updateSidebarState();
+      updateStorageBadge();
+      showLanding();
+      notify(mode === "signup" ? "Account created and signed in." : "Signed in successfully.");
+    } catch (error) {
+      errorBox.textContent = error.message || "Authentication failed.";
+    } finally { submit.disabled = false; }
+  }
+
   /* Landing Portal */
   function renderLandingSnapshot() {
     const leadCase = appState.cases.find((c) => c.id === appState.activeCaseId) || appState.cases[0];
@@ -1426,6 +1467,7 @@
   }
 
   async function enterWorkspace(targetView) {
+    if (!authenticatedUser) { showLogin("Please sign in first."); return; }
     const inp = document.getElementById("landing-analyst-input");
     if (inp && inp.value.trim() && inp.value.trim() !== appState.analyst) {
       appState.analyst = inp.value.trim();
@@ -1438,6 +1480,28 @@
 
   /* Event Bindings */
   function setupEvents() {
+    const authForm = document.getElementById("login-form");
+    authForm.addEventListener("submit", (event) => { event.preventDefault(); authenticate("signin"); });
+    document.getElementById("signup-btn").addEventListener("click", () => authenticate("signup"));
+    document.getElementById("login-back-btn").addEventListener("click", () => showLogin("Sign in to continue."));
+    document.getElementById("use-demo-login").addEventListener("click", async () => {
+      if (window.Detect2nightAuth && window.Detect2nightAuth.configured) return;
+      authenticatedUser = { id: "offline-demo" };
+      appState = await window.JsonStorage.init();
+      showLanding();
+    });
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      try { if (window.Detect2nightAuth && window.Detect2nightAuth.configured) await window.Detect2nightAuth.signOut(); }
+      catch (error) { notify("Sign out failed: " + error.message); return; }
+      authenticatedUser = null;
+      showLogin("You have signed out.");
+    });
+    if (window.Detect2nightAuth && window.Detect2nightAuth.configured) {
+      document.getElementById("demo-credentials").classList.add("is-hidden");
+      document.getElementById("login-footnote").textContent = "Use your Supabase account. New accounts may require email confirmation.";
+    } else {
+      document.getElementById("login-footnote").textContent = "Supabase is not configured; offline demo mode is available.";
+    }
     const brightness = document.getElementById("lamp-brightness");
     if (brightness) {
       const saved = localStorage.getItem("detect2night-lamp-brightness") || "75";
@@ -1909,11 +1973,25 @@
   }
 
   async function init() {
-    appState = await window.JsonStorage.init();
     setupEvents();
+    try {
+      const session = window.Detect2nightAuth && window.Detect2nightAuth.configured ? await window.Detect2nightAuth.getSession() : null;
+      if (session && session.user) {
+        authenticatedUser = session.user;
+        appState = await window.JsonStorage.initForUser(session.user.id);
+        showLanding();
+      } else {
+        appState = await window.JsonStorage.init();
+        showLogin("");
+      }
+    } catch (error) {
+      console.error("Detect2night startup:", error);
+      appState = await window.JsonStorage.init();
+      showLogin("Could not load your cloud data: " + error.message);
+    }
     rollNextCaseId();
-    renderLandingSnapshot();
     updateSidebarState();
+    updateStorageBadge();
   }
 
   init();

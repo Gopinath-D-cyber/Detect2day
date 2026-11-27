@@ -1,12 +1,19 @@
 # Detect2night
 
-Static digital-forensics workspace. Open `index.html` locally or deploy the contents of this folder to Vercel.
+Static digital-forensics workspace with Supabase email/password authentication and per-user cloud persistence. Open through a local web server or deploy to Vercel (not by double-clicking `index.html`).
 
-## Recent fixes
-- Floating AI assistant is visible on the landing page and every workspace view; it retains Chat Assistant and Quick Notes, including photo capture/upload.
-- Selecting a case in Case Management opens a populated case dossier when case data exists. The dossier includes available evidence, findings and timeline entries, with a Print / Save as PDF action.
-- Added a persistent spotlight brightness slider. Its setting is saved in the current browser.
-- Case cards, dashboard panels and report surfaces use dark graphite/black sticky-note styling with angled metallic pins.
+## Supabase setup
+1. In Supabase, enable Authentication > Providers > Email.
+2. Run `supabase-setup.sql` in Dashboard > SQL Editor. This creates `detect2night_user_data` and enables row-level security so each account can access only its own JSON workspace.
+3. `js/supabase-config.js` contains the project URL and publishable/anon key. The publishable key is intended for browser use; never add a `service_role` key.
+4. In Authentication > Users, create a test user, or use the app's Create new account button. If email confirmation is enabled, confirm the email before signing in.
+5. Deploy the whole folder to Vercel.
 
-## Storage
-Case data is stored through the local JSON storage module. Quick notes, note photos and lamp brightness are stored in the current browser's local storage. This is a client-side demo and does not synchronize across devices.
+## Data model
+The app stores each user's cases, evidence, timeline, threats, phishing scan history and related workspace state as one JSONB document in `detect2night_user_data`. Supabase Auth identifies the user; RLS enforces ownership. The browser local store remains as a local cache/offline demo fallback.
+
+## Notes
+- Run the SQL setup before signing in.
+- Existing sample records are copied into a user's cloud workspace the first time that user signs in.
+- The lamp animation, existing UI, popups and forensic modules are retained.
+- Notes/photos and lamp brightness that were already browser-local remain browser-local; the main investigation JSON state syncs to Supabase.

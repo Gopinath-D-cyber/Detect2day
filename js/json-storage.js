@@ -11,6 +11,8 @@
   const STATIC_JSON_URL = "./data/store.json";
 
   let storageMode = "json-local";
+  let activeUserId = null;
+  const cloudTable = (global.DETECT2DAY_SUPABASE || {}).dataTable || "detect2night_user_data";
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -98,8 +100,35 @@
     return seed;
   }
 
+  async function initForUser(userId) {
+    activeUserId = userId;
+    const client = global.Detect2nightAuth && global.Detect2nightAuth.client;
+    if (!client || !userId) return init();
+    const { data, error } = await client.from(cloudTable).select("data").eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    if (data && isValidStore(data.data)) {
+      storageMode = "supabase";
+      const normalized = normalizeStore(data.data);
+      writeLocalJson(normalized);
+      return normalized;
+    }
+    const seed = clone(global.BRAINSTORMDF_SEED);
+    storageMode = "supabase";
+    const { error: insertError } = await client.from(cloudTable).upsert({ user_id: userId, data: seed, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (insertError) throw insertError;
+    writeLocalJson(seed);
+    return seed;
+  }
+
   async function save(state) {
     writeLocalJson(state);
+    if (activeUserId && global.Detect2nightAuth && global.Detect2nightAuth.client) {
+      const { error } = await global.Detect2nightAuth.client.from(cloudTable).upsert({ user_id: activeUserId, data: state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      if (error) throw error;
+      storageMode = "supabase";
+      return { ok: true, mode: storageMode };
+    }
+    if (storageMode === "supabase") return { mode: storageMode, label: "Supabase · Cloud Sync" };
     if (storageMode === "json-file") {
       try {
         const res = await fetch(API_URL, {
@@ -145,6 +174,7 @@
   }
 
   function getModeInfo() {
+    if (storageMode === "supabase") return { mode: storageMode, label: "Supabase · Cloud Sync" };
     if (storageMode === "json-file") {
       return { mode: storageMode, label: "JSON Module · store.json" };
     }
@@ -156,6 +186,7 @@
 
   global.JsonStorage = {
     init,
+    initForUser,
     save,
     reset,
     exportJson,
