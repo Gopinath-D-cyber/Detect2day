@@ -639,6 +639,27 @@
     notify(ev.id + " SHA-256 verified.");
   }
 
+  function openEvidenceRecord(ev) {
+    if (!ev || !ev.id || !ev.name) return;
+    const logs = Array.isArray(ev.custodyLog) ? ev.custodyLog : [];
+    const hasData = Boolean(ev.id || ev.name || ev.sha256 || logs.length);
+    if (!hasData) return;
+    const html = `<div class="case-report-printable">
+      <div class="case-report-heading"><span>DETECT2NIGHT · EVIDENCE FILE RECORD</span><h2>${sanitize(ev.name)}</h2><p>Evidence ID: ${sanitize(ev.id)} · Case: ${sanitize(ev.caseId || "Unassigned")}</p></div>
+      <h3>File details</h3><div class="ev-detail-grid">
+      <div class="kv-box"><span>FILE TYPE</span><strong>${sanitize(ev.type || "Unknown")}</strong></div>
+      <div class="kv-box"><span>FILE SIZE</span><strong>${sanitize(prettyBytes(ev.sizeBytes || 0))}</strong></div>
+      <div class="kv-box"><span>INTEGRITY</span><strong>${sanitize(ev.verification || "Pending")}</strong></div>
+      <div class="kv-box"><span>INVESTIGATOR</span><strong>${sanitize(ev.investigator || "Not recorded")}</strong></div>
+      <div class="kv-box"><span>ACQUIRED</span><strong>${sanitize(ev.acquiredAt ? formatTime(ev.acquiredAt) : "Not recorded")}</strong></div>
+      <div class="kv-box"><span>MODIFIED</span><strong>${sanitize(ev.modifiedAt ? formatTime(ev.modifiedAt) : "Not recorded")}</strong></div></div>
+      <h3>SHA-256 integrity digest</h3><div class="kv-box"><strong class="hash-cell">${sanitize(ev.sha256 || "Not available")}</strong></div>
+      <h3>Chain of custody</h3>${logs.length ? `<ol>${logs.map(x=>`<li>${sanitize(x.ts ? formatTime(x.ts) : "Time not recorded")} — ${sanitize(x.actor || "Unknown actor")}: ${sanitize(x.action || "Record updated")}</li>`).join("")}</ol>` : `<p>No custody events have been recorded.</p>`}
+      <p class="case-report-foot">Detect2night · Evidence record generated ${sanitize(formatTime(new Date().toISOString()))}</p>
+      </div><div class="case-report-actions no-print"><button class="btn btn-primary" type="button" data-print-modal-report>Print evidence record / Save as PDF</button><button class="btn btn-secondary" type="button" data-share-modal-report>Share evidence record</button></div>`;
+    showModalWithData("CASE RECORD MANAGEMENT · EVIDENCE", ev.id + " — " + ev.name, html);
+  }
+
   function openCaseReport(caseObj) {
     if (!caseObj || !caseObj.id || !caseObj.title) return;
     const evidence = (appState.evidence || []).filter(e => e.caseId === caseObj.id);
@@ -1596,6 +1617,8 @@
       if (!node) return;
       selectedEvidenceId = node.dataset.evSelect;
       renderLinearEvidenceLab(getTargetCaseId());
+      const record = (appState.evidence || []).find(item => item.id === node.dataset.evSelect);
+      if (record) openEvidenceRecord(record);
     });
 
     document.getElementById("ev-detail-card").addEventListener("click", (e) => {
