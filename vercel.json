@@ -1,5 +1,9 @@
 {
   "version": 2,
-  "outputDirectory": "public",
-  "cleanUrls": true
+  "builds": [
+    {
+      "src": "**/*",
+      "use": "@vercel/static"
+    }
+  ]
 }

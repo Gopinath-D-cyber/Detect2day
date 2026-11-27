@@ -1,37 +1,18 @@
 # BrainstormDF — Vercel static deployment
 
-This package is configured as a **static website**. The browser files are in `public/`.
-There is intentionally no `package.json`: Vercel was incorrectly trying to detect a Node
-server entrypoint when that file was present.
+This version explicitly tells Vercel to serve the project as static files using `@vercel/static`.
+All website files are at the repository root; there is no Node server or package.json.
 
-## Deploy
+## Important: replace the GitHub repository contents
 
 1. Extract this ZIP.
-2. Copy the contents of this folder into the ROOT of your GitHub repository.
-3. Remove old root-level deployment files from the repository if present, especially
-   `package.json`, `server.js`, `app.js`, and old Vercel configuration files. Do not remove
-   the `public/js/app.js` frontend file.
-4. Commit and push to GitHub.
-5. In Vercel Project Settings → Build & Development Settings:
-   - Framework Preset: Other
-   - Build Command: leave empty / override disabled
-   - Output Directory: `public`
-   - Install Command: leave empty / default
-6. Redeploy.
+2. In your GitHub repository, remove the previous deployment files/folders, then upload the CONTENTS of this ZIP directly into the repository root.
+3. Confirm `index.html` and `vercel.json` are visible at the top level of the GitHub repository (not inside an extra nested folder).
+4. Make sure there is no old root `package.json` or `server.js` left in the repository.
+5. Commit the changes and let Vercel redeploy.
 
-`vercel.json` sets the output directory to `public`.
+If Vercel still runs `npm install` or searches for a Node entrypoint, open Vercel Project → Settings → General → Root Directory and set it to the folder that directly contains `index.html` and `vercel.json`. Also check that the connected GitHub commit contains those files at that exact level.
 
-## Included
+This is a static demo. Records are stored in each visitor's browser, not shared across devices/users. For shared persistent case storage, add a hosted database and authentication.
 
-Dashboard, case record management, phishing URL/file heuristic checker, incident timeline,
-reports, and browser-side data storage.
-
-## Data and safety notes
-
-This static demo stores case records in each visitor's browser (`localStorage`); records
-are not shared between users or devices and can be lost if browser storage is cleared.
-Export records for backup. Shared permanent storage requires a hosted database and
-authentication.
-
-The phishing checker uses local heuristics. It is not antivirus software and cannot
-guarantee that a link or file is safe.
+The phishing checker is heuristic only, not antivirus software, and cannot guarantee a file or link is safe.
