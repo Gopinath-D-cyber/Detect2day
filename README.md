@@ -33,3 +33,6 @@ Open **Case Management**, then click any case card to open its full details popu
 ## Notes
 
 This is a static demo. Browser-local records are not shared between devices or users. Phishing checks are heuristic and are not a replacement for antivirus or a dedicated security review.
+
+## Background and mobile layout
+The workspace uses a subtle animated network-grid background. Motion is disabled when the device requests reduced motion. Case detail dialogs open only for an existing case record; clicking empty space or an unavailable record does not open a blank popup. Dialogs and report tables adapt to narrow mobile screens, with horizontal scrolling for wide evidence tables.

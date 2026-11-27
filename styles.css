@@ -2167,3 +2167,81 @@ code {
   .case-report-section h3,.case-report-table,.report-finding strong,.case-report-timeline strong { color:#111; }
   .case-report-notes,.report-finding p,.case-report-timeline p,.report-disclaimer { color:#333; }
 }
+
+/* Ambient moving forensic-network background (kept behind all content). */
+body { position: relative; isolation: isolate; overflow-x: clip; }
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -18vmax;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+body::before {
+  opacity: .42;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(49,142,220,.19) 0, transparent 24%),
+    radial-gradient(circle at 82% 68%, rgba(40,196,180,.12) 0, transparent 25%),
+    radial-gradient(circle at 58% 12%, rgba(115,93,220,.11) 0, transparent 20%);
+  filter: blur(24px);
+  animation: ambientDrift 30s ease-in-out infinite alternate;
+}
+body::after {
+  opacity: .16;
+  background-image:
+    linear-gradient(rgba(132,190,235,.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(132,190,235,.16) 1px, transparent 1px),
+    radial-gradient(circle, rgba(164,215,255,.8) 1px, transparent 1.8px);
+  background-size: 58px 58px, 58px 58px, 116px 116px;
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 76%);
+  animation: networkFloat 54s linear infinite;
+}
+@keyframes ambientDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.06); }
+  100% { transform: translate3d(-1%, 2%, 0) scale(1.02); }
+}
+@keyframes networkFloat {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(58px,29px,0); }
+}
+
+/* Mobile-first dialog and touch layout refinements. */
+.modal-backdrop { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.modal-card { width: min(760px, 96vw); max-height: min(88dvh, 900px); overflow: auto; overscroll-behavior: contain; }
+.case-report-modal { width: min(1000px, 96vw); max-height: min(90dvh, 960px); }
+.case-card, .panel, .dash-panel, .ev-detail-card { min-width: 0; }
+.case-card { overflow-wrap: anywhere; }
+.case-report-table { min-width: 620px; }
+
+@media (max-width: 700px) {
+  html, body { width: 100%; min-width: 0; }
+  .workspace, .main-content, .content-wrap, .page-content { min-width: 0; max-width: 100%; }
+  .main-content { padding-left: 12px; padding-right: 12px; }
+  .modal-backdrop { align-items: flex-end; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); }
+  .modal-card, .case-report-modal {
+    width: 100%; max-width: 100%; max-height: 92dvh; margin: 0;
+    border-radius: 18px 18px 12px 12px; overflow: auto;
+  }
+  .case-report-section { padding: 12px; margin: 12px 0 16px; }
+  .case-report-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .case-report-actions { align-items: stretch; }
+  .case-report-actions .btn { width: 100%; }
+  .report-finding { flex-direction: column; }
+  .case-report-table { min-width: 560px; }
+  .case-card:hover, .panel:hover, .dash-panel:hover {
+    transform: none; box-shadow: inherit;
+  }
+  button, .btn, .case-card { touch-action: manipulation; }
+}
+@media (max-width: 420px) {
+  .case-report-grid { grid-template-columns: 1fr; }
+  .case-report-section h3 { align-items: flex-start; flex-direction: column; }
+  .topbar, .main-content { padding-left: 10px; padding-right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
